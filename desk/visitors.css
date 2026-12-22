@@ -1,0 +1,190 @@
+/* Paper kingfisher and owlet. */
+.visitors {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  overflow: clip;
+}
+.visitor {
+  --w: 88px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  will-change: transform;
+}
+.visitor[data-state="sit"],
+.visitor[data-state="fly"] {
+  visibility: visible;
+}
+.visitor svg {
+  position: absolute;
+  overflow: visible;
+  display: none;
+}
+.visitor[data-state="sit"] .sit,
+.visitor[data-state="fly"] .fly {
+  display: block;
+}
+/* cut paper: each layer has a hairline shadow, and the whole bird casts one on the desk that spreads when it lifts off */
+.visitor .sit {
+  width: var(--w);
+  left: calc(var(--w) * -0.5);
+  bottom: calc(var(--w) * -0.2);
+  filter: drop-shadow(3px 5px 3px #1a120a59);
+}
+.visitor .fly {
+  filter: drop-shadow(16px 30px 9px #1a120a40);
+}
+.bird .fly {
+  width: calc(var(--w) * 1.3);
+  left: calc(var(--w) * -0.6);
+  bottom: calc(var(--w) * -0.05);
+}
+.owl {
+  --w: 128px;
+}
+.owl .sit {
+  bottom: calc(var(--w) * -0.09);
+}
+.owl .fly {
+  width: calc(var(--w) * 1.75);
+  left: calc(var(--w) * -0.875);
+  bottom: calc(var(--w) * -0.12);
+}
+.bird .near,
+.bird .far {
+  transform-origin: 122px 100px;
+}
+.owl .lw {
+  transform-origin: 150px 98px;
+}
+.owl .rw {
+  transform-origin: 190px 98px;
+}
+.owl .fly .lid,
+.visitor .lid {
+  opacity: 0;
+  animation: lid 5.3s infinite;
+}
+@keyframes lid {
+  0%,
+  96%,
+  100% {
+    opacity: 0;
+  }
+  97%,
+  98.6% {
+    opacity: 1;
+  }
+}
+.bird .sit .head {
+  transform-origin: 92px 62px;
+  animation: peek 6.5s infinite;
+}
+.bird .sit .tail {
+  transform-origin: 118px 126px;
+  animation: flick 4.2s infinite;
+}
+.bird .sit {
+  animation: hop 9s infinite;
+}
+@keyframes peek {
+  0%,
+  18% {
+    transform: none;
+  }
+  21%,
+  40% {
+    transform: rotate(9deg);
+  }
+  43%,
+  62% {
+    transform: rotate(-7deg);
+  }
+  65%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes flick {
+  0%,
+  86%,
+  100% {
+    transform: none;
+  }
+  89% {
+    transform: rotate(-9deg);
+  }
+  93% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes hop {
+  0%,
+  71%,
+  77%,
+  100% {
+    transform: none;
+  }
+  73% {
+    transform: translateY(-9px);
+  }
+  75% {
+    transform: translateY(0);
+  }
+}
+.owl .sit .head {
+  transform-origin: 100px 84px;
+  transform: rotate(var(--look, 0deg));
+  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.owl .pupils {
+  transform: translate(var(--px, 0), var(--py, 0));
+  transition: transform 0.3s;
+}
+.owl-branch {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  top: 11.5rem;
+  width: clamp(170px, 23vw, 330px);
+  pointer-events: none;
+  filter: drop-shadow(4px 12px 8px #02050e80);
+}
+.owl-branch svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+@media (max-width: 767px) {
+  .bird {
+    --w: 62px;
+  }
+  .owl {
+    --w: 84px;
+  }
+  .owl-branch {
+    top: 7.6rem;
+    width: 180px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .visitor * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .visitors,
+  .owl-branch {
+    display: none;
+  }
+}
+body:has(dialog[open]) .visitors {
+  display: none;
+}

@@ -70,7 +70,7 @@ main > section {
   will-change: transform;
   background-size: 100% 100%;
 }
-:is(section[aria-label="Results"], #workflows, #reel, #writing, #comics, #partners) > .light > div {
+:is(#workflows, #reel, #writing, #comics, #partners) > .light > div {
   opacity: 0.64;
 }
 #top > .light {
@@ -284,67 +284,6 @@ main + footer {
   color: var(--paper);
 }
 
-/* the clock on the desk. Purely visual, hidden from screen readers */
-.desk-clock {
-  position: fixed;
-  --size: clamp(50px, calc((100vw - 72rem) / 2 - 1.1rem), 92px);
-  right: max(0.5rem, calc((100vw - 72rem) / 4 - var(--size) / 2 - 0.3rem));
-  bottom: 1.25rem;
-  z-index: 35;
-  width: var(--size);
-  height: var(--size);
-  translate: 0 calc(var(--lift, 0) * -1px);
-  pointer-events: none;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%, #fffdf6, #efe9da);
-  border: calc(var(--size) * 0.075) solid #b3372a;
-  box-shadow:
-    inset 1px 3px 6px #14201d4d,
-    inset 0 0 0 1px #14201d1f,
-    calc(var(--cx, 1) * 10px) 12px 16px -2px #14201d59;
-  transition: box-shadow 0.3s;
-}
-.desk-clock::before {
-  content: "";
-  position: absolute;
-  inset: 6%;
-  border-radius: 50%;
-  background: repeating-conic-gradient(from -1.5deg, #14201d 0 3deg, transparent 3deg 30deg);
-  -webkit-mask: radial-gradient(circle, transparent 60%, #000 61%);
-  mask: radial-gradient(circle, transparent 60%, #000 61%);
-}
-.desk-clock i {
-  position: absolute;
-  left: 50%;
-  bottom: 50%;
-  border-radius: 3px;
-  background: #14201d;
-  transform-origin: 50% 100%;
-}
-.desk-clock .h {
-  width: max(3px, 5.5%);
-  height: 27%;
-  margin-left: -2.7%;
-  rotate: var(--h, 210deg);
-}
-.desk-clock .m {
-  width: max(2px, 3.6%);
-  height: 39%;
-  margin-left: -1.8%;
-  rotate: var(--m, 0deg);
-}
-.desk-clock::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 12%;
-  height: 12%;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: #b3372a;
-}
-
 /* type */
 .font-display,
 h1,
@@ -533,11 +472,6 @@ button.bg-flame:hover {
   .light {
     opacity: 0.6;
   }
-  .desk-clock {
-    --size: 46px;
-    right: 0.4rem;
-    bottom: 0.6rem;
-  }
   #workflows::before {
     inset: 3rem 0.35rem;
     border-radius: 6px;
@@ -548,8 +482,7 @@ button.bg-flame:hover {
   }
 }
 @media print {
-  .light,
-  .desk-clock {
+  .light {
     display: none;
   }
 }
