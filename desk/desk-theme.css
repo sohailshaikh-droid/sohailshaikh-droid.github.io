@@ -1,0 +1,536 @@
+main > section,
+main + footer {
+  --sun-flat:
+    1px 1px 1px rgb(var(--shade)/0.2),
+    calc(var(--x) * 2px) calc(var(--y) * 3px) 6px rgb(var(--shade)/0.18);
+  --sun-sheet:
+    1px 1px 2px rgb(var(--shade)/0.25),
+    calc(var(--x) * 7px) calc(var(--y) * 8px) 14px -2px rgb(var(--shade)/0.22),
+    calc(var(--x) * 18px) calc(var(--y) * 22px) 40px -10px rgb(var(--shade)/0.26);
+  --sun-lifted:
+    1px 1px 2px rgb(var(--shade)/0.2),
+    calc(var(--x) * 14px) calc(var(--y) * 17px) 24px -4px rgb(var(--shade)/0.24),
+    calc(var(--x) * 32px) calc(var(--y) * 36px) 60px -14px rgb(var(--shade)/0.28);
+}
+body {
+  background: var(--desk);
+  color: var(--paper);
+  font-family: var(--font-sans);
+}
+
+/* the desk: one surface that scrolls with the page, tinted by the time of day */
+main > section:is(section, .bg-ink, .bg-muted, .portfolio-hero, .rr-room),
+main + footer {
+  position: relative;
+  isolation: isolate;
+  border-width: 0;
+  background:
+    url("/desk/images/grain.webp") 0 0/700px auto,
+    var(--sun, linear-gradient(transparent, transparent)),
+    linear-gradient(var(--a), var(--b));
+}
+.rr-room::before {
+  display: none;
+}
+/* daylight colours everything it touches, paper included: one multiply wash per section */
+main > section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  background: linear-gradient(var(--wash-a, #fff), var(--wash-b, #fff));
+}
+/* shade from things outside the frame. Daylight adds one .light per entry and drifts it as you scroll */
+main > section {
+  overflow: clip;
+}
+.light {
+  mask-image: linear-gradient(transparent, black 12%, black 83%, transparent);
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  width: max(118%, 1350px);
+  aspect-ratio: 16/11;
+  will-change: transform;
+  background-size: 100% 100%;
+}
+#top > .light {
+  height: calc(100% + 6rem);
+  aspect-ratio: auto;
+  background-size: 100% auto;
+  background-repeat: no-repeat;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent 92%);
+  mask-image: linear-gradient(#000 62%, transparent 92%);
+}
+.light[data-side="right"] {
+  right: -7%;
+}
+.light[data-side="left"] {
+  left: -7%;
+}
+
+#top {
+  margin-top: 0;
+  --a: #dfe9e2;
+  --b: #d3e0d0;
+  --wash-a: #e9f3fb;
+  --wash-b: #f4f8f4;
+  border-top-width: 0;
+  padding-top: 9rem;
+  --sun: radial-gradient(ellipse 70% 80% at 72% 0, #fff6d6, transparent 70%);
+}
+section[aria-label="Results"] {
+  --a: #d3e0d0;
+  --b: #d0dcc6;
+  --wash-a: #f4f8f4;
+  --wash-b: #f9fbf3;
+}
+#work {
+  --a: #d0dcc6;
+  --b: #d9e0c3;
+  --wash-a: #f9fbf3;
+  --wash-b: #fffef6;
+}
+#work > .light {
+  height: 32rem;
+  aspect-ratio: auto;
+  background-size: 100% auto;
+  background-repeat: no-repeat;
+}
+#thinking {
+  --a: #d9e0c3;
+  --b: #e6e9cb;
+  --wash-a: #fffef6;
+  --wash-b: #fffffb;
+  --x: 0.6;
+  --y: 1.3;
+}
+#workflows {
+  --a: #e6e9cb;
+  --b: #eceac6;
+  --wash-a: #fffffb;
+  --wash-b: #fffdf2;
+  --x: 0.15;
+  --y: 0.9;
+}
+#kits {
+  --a: #eceac6;
+  --b: #f0e8bd;
+  --wash-a: #fffdf2;
+  --wash-b: #fff8e2;
+  --x: -0.3;
+  --y: 1.1;
+  --shade: 70 56 20;
+}
+#reel {
+  --a: #f0e8bd;
+  --b: #f3e3ad;
+  --wash-a: #fff8e2;
+  --wash-b: #fff2d0;
+  --x: -0.8;
+  --y: 1.2;
+  --shade: 84 56 18;
+}
+#writing {
+  --a: #f3e3ad;
+  --b: #f6dc9f;
+  --wash-a: #fff2d0;
+  --wash-b: #ffebbf;
+  --x: -1.1;
+  --shade: 92 52 18;
+}
+#comics {
+  --a: #f6dc9f;
+  --b: #f8d596;
+  --wash-a: #ffebbf;
+  --wash-b: #ffe5b4;
+  --x: -1.4;
+  --shade: 98 48 20;
+}
+#events {
+  --a: #f8d596;
+  --b: #f7c79b;
+  --wash-a: #ffe5b4;
+  --wash-b: #ffdcb8;
+  --x: -1.8;
+  --y: 1;
+  --shade: 100 42 26;
+  --sun: radial-gradient(ellipse 60% 34rem at 104% 16rem, #fff0bd, transparent 72%);
+}
+#partners {
+  --a: #f7c79b;
+  --b: #efb9ac;
+  --wash-a: #ffdcb8;
+  --wash-b: #fbd3c8;
+  --x: -2.2;
+  --y: 0.9;
+  --shade: 92 34 40;
+  --sun: radial-gradient(ellipse 50% 26rem at 104% 20rem, #ffddb0, transparent 72%);
+}
+#stories {
+  --a: #efb9ac;
+  --b: #c4b7dc;
+  --wash-a: #fbd3c8;
+  --wash-b: #d8cfee;
+  --x: -2;
+  --y: 0.8;
+  --shade: 58 32 74;
+}
+/* night: the lamp goes on */
+#hello,
+#hello + section,
+main + footer {
+  --paper: #fbf6ea;
+  --muted-foreground: #dcd8cc;
+  --flame: #f3c969;
+  --border: #fbf6ea3d;
+  --shade: 2 5 14;
+  color: var(--paper);
+}
+#hello {
+  --a: #a695cd;
+  --b: #141c33;
+  --wash-a: #fff;
+  background:
+    url("/desk/images/grain.webp") 0 0/700px auto,
+    radial-gradient(ellipse 44rem 25rem at 50% 60%, #ffd27a70, #e79a3c30 48%, transparent 74%),
+    linear-gradient(#a695cd, #5b5796 13%, #222b52 34%, #121a30);
+  padding-top: 17rem;
+}
+#hello + section {
+  --a: #141c33;
+  --b: #10172b;
+  --x: 0.2;
+  --wash-a: #e6eaf6;
+  --wash-b: #dfe4f4;
+}
+main + footer {
+  --a: #10172b;
+  --b: #0c1222;
+}
+:is(#hello, #hello + section, main + footer) .bg-card {
+  --paper: #14201d;
+  --flame: #821b10;
+}
+#hello .bg-flame {
+  background: #fbf6ea;
+  border-color: #fbf6ea;
+  color: #14201d;
+}
+#hello .bg-flame:hover {
+  background: #f3c969;
+  border-color: #f3c969;
+}
+
+/* the workflows lie on a cutting mat */
+#workflows {
+  color: var(--paper);
+  --paper: #f4f3e6;
+  --muted-foreground: #d5dfd3;
+  padding-block: 8rem;
+}
+#workflows::before {
+  display: block;
+  content: "";
+  position: absolute;
+  z-index: -1;
+  opacity: 1;
+  height: auto;
+  inset: 3rem max(0.75rem, calc(50% - 41rem));
+  border-radius: 10px;
+  -webkit-mask-image: none;
+  mask-image: none;
+  box-shadow:
+    var(--sun-sheet),
+    inset 0 0 0 14px #2c5a4d,
+    inset 0 0 0 15px #d9e4c380;
+  background:
+    linear-gradient(#d9e4c32e 1px, transparent 1px) 0 14px/100% 100px,
+    linear-gradient(90deg, #d9e4c32e 1px, transparent 1px) 14px 0/100px 100%,
+    linear-gradient(#d9e4c314 1px, transparent 1px) 0 14px/100% 20px,
+    linear-gradient(90deg, #d9e4c314 1px, transparent 1px) 14px 0/20px 100%,
+    #2c5a4d;
+}
+#workflows .bg-card {
+  --paper: #14201d;
+  --muted-foreground: #22302b;
+}
+#workflows .bg-card {
+  color: var(--paper);
+}
+#workflows h2 {
+  color: var(--paper);
+}
+
+/* the clock on the desk. Purely visual, hidden from screen readers */
+.desk-clock {
+  position: fixed;
+  --size: clamp(50px, calc((100vw - 72rem) / 2 - 1.1rem), 92px);
+  right: max(0.5rem, calc((100vw - 72rem) / 4 - var(--size) / 2 - 0.3rem));
+  bottom: 1.25rem;
+  z-index: 35;
+  width: var(--size);
+  height: var(--size);
+  translate: 0 calc(var(--lift, 0) * -1px);
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fffdf6, #efe9da);
+  border: calc(var(--size) * 0.075) solid #b3372a;
+  box-shadow:
+    inset 1px 3px 6px #14201d4d,
+    inset 0 0 0 1px #14201d1f,
+    calc(var(--cx, 1) * 10px) 12px 16px -2px #14201d59;
+  transition: box-shadow 0.3s;
+}
+.desk-clock::before {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -1.5deg, #14201d 0 3deg, transparent 3deg 30deg);
+  -webkit-mask: radial-gradient(circle, transparent 60%, #000 61%);
+  mask: radial-gradient(circle, transparent 60%, #000 61%);
+}
+.desk-clock i {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  border-radius: 3px;
+  background: #14201d;
+  transform-origin: 50% 100%;
+}
+.desk-clock .h {
+  width: max(3px, 5.5%);
+  height: 27%;
+  margin-left: -2.7%;
+  rotate: var(--h, 210deg);
+}
+.desk-clock .m {
+  width: max(2px, 3.6%);
+  height: 39%;
+  margin-left: -1.8%;
+  rotate: var(--m, 0deg);
+}
+.desk-clock::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12%;
+  height: 12%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #b3372a;
+}
+
+/* type */
+.font-display,
+h1,
+h2,
+h3.font-display,
+h4.font-display {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -0.018em;
+}
+.hero-highlight {
+  background: none;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+.font-mono,
+.rr-label,
+.uppercase {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.font-mono {
+  font-weight: 600;
+}
+.rr-caption h3 {
+  font-family: var(--serif);
+}
+.portfolio-label,
+#top .hero-diagram h2 {
+  font: 400 1.75rem/1 var(--pen);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--paper);
+}
+.portfolio-label::before {
+  display: none;
+}
+
+/* sheets of paper */
+.rounded-3xl,
+.rounded-2xl,
+.rounded-xl,
+.rounded-lg,
+.rounded-md,
+.rounded-full {
+  border-radius: 2px;
+}
+.rounded-full:is(.size-16, .size-20) {
+  border-radius: 50%;
+}
+.bg-card.border,
+.hero-diagram {
+  border-color: transparent;
+  background: var(--card);
+  box-shadow: var(--sun-sheet);
+}
+.bg-card .bg-card {
+  box-shadow: var(--sun-flat);
+}
+a.bg-card {
+  transition:
+    box-shadow 0.25s,
+    transform 0.25s;
+}
+a.bg-card:hover {
+  box-shadow: var(--sun-lifted);
+  transform: translate(-2px, -4px);
+}
+.bg-card.halftone {
+  background-image: none;
+}
+.bg-card .bg-ink.border:not(.rounded-full, .hero-node) {
+  background: var(--muted);
+  border-color: transparent;
+}
+
+/* small printed labels */
+.rounded-full.border.font-mono:not([role="tab"]),
+.hero-tag {
+  border-color: transparent;
+  background: #e3e8dc;
+  color: #14201d;
+  font-weight: 600;
+}
+.hero-tag {
+  background: #fbfaf6;
+  box-shadow: var(--sun-flat);
+}
+
+/* sticky notes: the five results, and every "What changed" */
+section[aria-label="Results"] dl > div {
+  padding: 1.1rem 1rem 1rem;
+  box-shadow: var(--sun-sheet);
+  background: var(--note-yellow);
+  color: #14201d;
+}
+
+section[aria-label="Results"] dl > div:nth-child(1) {
+  rotate: -1.4deg;
+}
+section[aria-label="Results"] dl > div:nth-child(2) {
+  rotate: 0.9deg;
+  background: var(--note-blue);
+}
+section[aria-label="Results"] dl > div:nth-child(3) {
+  rotate: -0.6deg;
+}
+section[aria-label="Results"] dl > div:nth-child(4) {
+  rotate: 1.3deg;
+  background: var(--note-pink);
+}
+section[aria-label="Results"] dl > div:nth-child(5) {
+  rotate: -0.9deg;
+  background: var(--note-blue);
+}
+section[aria-label="Results"] dd {
+  font-weight: 400;
+  font-family: var(--pen);
+  color: #1c2350;
+  line-height: 0.95;
+  letter-spacing: 0;
+}
+section[aria-label="Results"] dt span {
+  opacity: 1;
+  font-weight: 600;
+}
+/* buttons */
+#thinking [role="tab"][aria-selected="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+#workflows > div > ul .font-mono {
+  color: var(--paper);
+}
+#workflows .bg-card .font-mono[class*="text-paper/"] {
+  color: var(--paper);
+  font-weight: 700;
+}
+#kits ul > li > a:focus-visible {
+  box-shadow: var(--sun-lifted);
+  transform: translate(-2px, -4px);
+}
+.bg-flame {
+  background: #14201d;
+  border-color: #14201d;
+  color: #fbfaf6;
+}
+a.bg-flame:hover,
+button.bg-flame:hover {
+  background: var(--flame);
+  border-color: var(--flame);
+}
+
+/* covers lie slightly uneven, and straighten when picked up */
+#kits ul > li:nth-child(3n + 1) > a {
+  rotate: -0.7deg;
+}
+#kits ul > li:nth-child(3n + 2) > a {
+  rotate: 0.5deg;
+}
+#kits ul > li:nth-child(3n) > a {
+  rotate: -0.3deg;
+}
+#kits ul > li > a {
+  transition:
+    rotate 0.25s,
+    box-shadow 0.25s,
+    transform 0.25s;
+}
+#kits ul > li > a:is(:hover, :focus-visible) {
+  rotate: 0deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  a.bg-card,
+  #kits ul > li > a {
+    transition: none;
+  }
+}
+@media print {
+  main > section::after {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .light {
+    opacity: 0.6;
+  }
+  .desk-clock {
+    --size: 46px;
+    right: 0.4rem;
+    bottom: 0.6rem;
+  }
+  #workflows::before {
+    inset: 3rem 0.35rem;
+    border-radius: 6px;
+    box-shadow:
+      var(--sun-sheet),
+      inset 0 0 0 5px #2c5a4d,
+      inset 0 0 0 6px #d9e4c380;
+  }
+}
+@media print {
+  .light,
+  .desk-clock {
+    display: none;
+  }
+}
