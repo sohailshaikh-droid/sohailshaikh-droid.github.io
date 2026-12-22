@@ -47,17 +47,36 @@ main > section {
   overflow: clip;
 }
 .light {
-  mask-image: linear-gradient(transparent, black 12%, black 83%, transparent);
+  /* Keep the fade anchored to the section while the image moves inside it. */
+  --fade: min(8rem, 25%);
+  mask-image: linear-gradient(
+    transparent,
+    black var(--fade),
+    black calc(100% - var(--fade)),
+    transparent
+  );
   position: absolute;
+  inset: 0;
+  overflow: clip;
   z-index: 6;
   pointer-events: none;
   mix-blend-mode: multiply;
+}
+.light > div {
+  position: absolute;
+  mask-image: linear-gradient(transparent, black 12%, black 83%, transparent);
   width: max(118%, 1350px);
   aspect-ratio: 16/11;
   will-change: transform;
   background-size: 100% 100%;
 }
+:is(section[aria-label="Results"], #workflows, #reel, #writing, #comics, #partners) > .light > div {
+  opacity: 0.64;
+}
 #top > .light {
+  mask-image: none;
+}
+#top > .light > div {
   height: calc(100% + 6rem);
   aspect-ratio: auto;
   background-size: 100% auto;
@@ -65,10 +84,10 @@ main > section {
   -webkit-mask-image: linear-gradient(#000 62%, transparent 92%);
   mask-image: linear-gradient(#000 62%, transparent 92%);
 }
-.light[data-side="right"] {
+.light > [data-side="right"] {
   right: -7%;
 }
-.light[data-side="left"] {
+.light > [data-side="left"] {
   left: -7%;
 }
 
@@ -94,7 +113,7 @@ section[aria-label="Results"] {
   --wash-a: #f9fbf3;
   --wash-b: #fffef6;
 }
-#work > .light {
+#work > .light > div {
   height: 32rem;
   aspect-ratio: auto;
   background-size: 100% auto;
