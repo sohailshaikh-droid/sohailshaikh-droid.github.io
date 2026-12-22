@@ -1,4 +1,4 @@
-/* Paper kingfisher and owlet. */
+/* Kingfisher and paper owlet. */
 .visitors {
   position: fixed;
   inset: 0;
@@ -20,7 +20,9 @@
 .visitor[data-state="fly"] {
   visibility: visible;
 }
-.visitor svg {
+.visitor svg,
+.bird .sit,
+.bird .fly {
   position: absolute;
   overflow: visible;
   display: none;
@@ -39,10 +41,61 @@
 .visitor .fly {
   filter: drop-shadow(16px 30px 9px #1a120a40);
 }
-.bird .fly {
-  width: calc(var(--w) * 1.3);
-  left: calc(var(--w) * -0.6);
-  bottom: calc(var(--w) * -0.05);
+/* Six photographic poses in a 3 x 2 sheet. Anchor the toes at the perch. */
+.visitor.bird .sit,
+.visitor.bird .fly {
+  background: url("/opening/kingfisher.webp") no-repeat;
+  background-size: 300% 200%;
+  aspect-ratio: 1;
+  filter: none;
+}
+.visitor.bird .sit {
+  left: calc(var(--w) * -0.57);
+  bottom: calc(var(--w) * -0.12);
+  filter: drop-shadow(1px 2px 1.5px rgb(14 18 20 / 0.22));
+}
+.bird .sit::after {
+  content: "";
+  position: absolute;
+  left: 42%;
+  width: 29%;
+  top: 85%;
+  height: 6%;
+  background: radial-gradient(ellipse, #120c0680, transparent 70%);
+}
+.visitor.bird .fly {
+  width: calc(var(--w) * 1.22);
+  left: calc(var(--w) * -0.61);
+  bottom: calc(var(--w) * -0.1);
+  background-position: 50% 0;
+  animation: kingfisher-beat 235ms steps(1) infinite;
+}
+/* Keep the eye level across the two rows of wing positions. */
+@keyframes kingfisher-beat {
+  0%,
+  100% {
+    background-position: 50% 0;
+    translate: 0 0;
+  }
+  12.5%,
+  87.5% {
+    background-position: 100% 0;
+    translate: 0 0;
+  }
+  25%,
+  75% {
+    background-position: 0 100%;
+    translate: 0 22%;
+  }
+  37.5%,
+  62.5% {
+    background-position: 50% 100%;
+    translate: 0 22%;
+  }
+  50% {
+    background-position: 100% 100%;
+    translate: 0 22%;
+  }
 }
 .owl {
   --w: 128px;
@@ -54,10 +107,6 @@
   width: calc(var(--w) * 1.75);
   left: calc(var(--w) * -0.875);
   bottom: calc(var(--w) * -0.12);
-}
-.bird .near,
-.bird .far {
-  transform-origin: 122px 100px;
 }
 .owl .lw {
   transform-origin: 150px 98px;
@@ -79,62 +128,6 @@
   97%,
   98.6% {
     opacity: 1;
-  }
-}
-.bird .sit .head {
-  transform-origin: 92px 62px;
-  animation: peek 6.5s infinite;
-}
-.bird .sit .tail {
-  transform-origin: 118px 126px;
-  animation: flick 4.2s infinite;
-}
-.bird .sit {
-  animation: hop 9s infinite;
-}
-@keyframes peek {
-  0%,
-  18% {
-    transform: none;
-  }
-  21%,
-  40% {
-    transform: rotate(9deg);
-  }
-  43%,
-  62% {
-    transform: rotate(-7deg);
-  }
-  65%,
-  100% {
-    transform: none;
-  }
-}
-@keyframes flick {
-  0%,
-  86%,
-  100% {
-    transform: none;
-  }
-  89% {
-    transform: rotate(-9deg);
-  }
-  93% {
-    transform: rotate(4deg);
-  }
-}
-@keyframes hop {
-  0%,
-  71%,
-  77%,
-  100% {
-    transform: none;
-  }
-  73% {
-    transform: translateY(-9px);
-  }
-  75% {
-    transform: translateY(0);
   }
 }
 .owl .sit .head {
