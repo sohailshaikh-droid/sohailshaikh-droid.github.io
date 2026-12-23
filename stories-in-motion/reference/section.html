@@ -30,15 +30,32 @@ body{margin:0}
 .layer{left:0;top:0;width:100%;height:100%;pointer-events:none}
 .body{transition:filter .9s ease}
 .dark .body{filter:brightness(.56) saturate(.9)}
-.halo{position:absolute;z-index:-1;left:-4%;top:-8%;width:108%;height:112%;background:radial-gradient(closest-side,var(--glow),transparent);opacity:0;filter:blur(30px);transition:opacity 1.1s ease}
+.halo{position:absolute;z-index:-1;left:-4%;top:-8%;width:108%;height:112%;background:radial-gradient(closest-side,var(--glow),transparent);opacity:0;transition:opacity 1.1s ease}
 .dark .halo{opacity:.42}
 .spill{position:absolute;left:16%;top:69.4%;width:66%;height:5.5%;background:radial-gradient(closest-side,var(--glow),transparent);mix-blend-mode:screen;opacity:0;transition:opacity 1.1s ease;pointer-events:none}
 .dark .spill{opacity:.5}
 .screen{position:absolute;isolation:isolate;overflow:hidden;background:#050505}
 .screen>*{position:absolute;left:0;top:0;width:100%;height:100%;border:0}
-.reelstrip{height:auto!important;display:block}
-.reelstrip{visibility:hidden}.on .reelstrip{visibility:visible}
-.snow{z-index:3;pointer-events:none}
+.snow{z-index:3;pointer-events:none;opacity:.82}
+.screen{box-shadow:0 0 0 2px #140d09,0 0 10px 2px #0009}
+.tube{z-index:3;opacity:.83}
+.glass{z-index:3}
+.screen:after{content:"";position:absolute;z-index:3;inset:0;pointer-events:none;background:linear-gradient(transparent 25%,#e0f6ff14 51%,transparent 73%);transform:translateY(-100%)}
+@media (prefers-reduced-motion:no-preference){
+.near:not(.on) .screen:after{animation:sweep 6s linear infinite}
+}
+@keyframes sweep{to{transform:translateY(100%)}}
+.on .screen:after{display:none}
+.on .screen{box-shadow:0 0 0 2px #100d0a,0 0 14px 2px #a9c8c837}
+.live.on .screen iframe,.reel button.retry{z-index:5}
+.live.on .screen {outline:1px solid #a6bdc257;outline-offset:0}
+.near .halo{will-change:opacity}
+.near .body{will-change:filter}
+.reel button.retry:focus-visible{outline-offset:-4px}
+.near .tape,.near .tapes li{will-change:transform}
+.reel .tape.transit{transition:none;pointer-events:none;filter:none}
+.reel .tape.transit img:first-child{filter:drop-shadow(-2px 6px 4px #28190559)}
+
 .on .snow{transition:opacity .35s ease}
 .on .snow,.on .osd{opacity:0}
 .screen>.osd{z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.1);pointer-events:none;color:#fff;font:400 calc(var(--u)*.42)/1 VT323,monospace;letter-spacing:.03em;text-align:center}
@@ -51,7 +68,7 @@ body{margin:0}
 @keyframes blink{50%{opacity:0}}
 .idle .yt{display:none}
 .tube{pointer-events:none;box-shadow:inset 0 0 60px rgba(0,0,0,.55);background:repeating-linear-gradient(rgba(0,0,0,.06) 0 1px,transparent 1px 3px)}
-.glass{pointer-events:none;mix-blend-mode:screen;opacity:.5;transition:opacity .9s ease}
+.glass{pointer-events:none;mix-blend-mode:screen;opacity:.36;transition:opacity .9s ease}
 .dark .glass{opacity:.12}
 .live.on .tube,.live.on .glass,.dark .hit{visibility:hidden}
 .flap{transform-origin:50% 0;transition:transform .2s ease-in}
@@ -119,7 +136,6 @@ body{margin:0}
 <div class="halo" aria-hidden="true"></div>
 <img class="layer" src="../images/tv/tv-shadow.webp" alt="">
 <div class="screen" style="left: 12.61%; top: 9.772%; width: 74.779%; height: 57.038%">
-<img class="reelstrip" alt="">
 <canvas class="snow" width="256" height="144" aria-hidden="true"></canvas>
 <div class="osd point" aria-hidden="true"><span><b>NO TAPE</b></span><span><em>PICK A TAPE</em><i></i></span></div>
 <div class="tube" aria-hidden="true"></div>
@@ -168,7 +184,7 @@ body{margin:0}
 </div>
 </section>
 <script>
-function reelPlayer(root, canEmbed, begin) {
+function reelPlayer(root) {
 const FILMS = [
 {"id": "JDSKq4WCZMw", "secs": 101, "glow": "#e0337e", "ask": "Can a bot really handle my customers?", "type": "Product film for Kapture CX, 28K+ views", "title": "AI Voice Bots: intelligent voice support", "about": "The voice bot in action: it follows the caller, answers in context, and hands over to a person when it should.", "name": "AI Voice Bots", "time": "1:41"},
 {"id": "i_EzM6Q_ue4", "secs": 2815, "glow": "#c4552f", "ask": "How do I pick an AI vendor?", "type": "Podcast for Orvera AI, 14K+ views", "title": "How to pick an AI vendor for your contact center", "about": "Wio Bank’s Rachael Carliss and Orvera CEO Ali Merchant on vetting vendors and when a human should step in.", "name": "Picking an AI vendor", "time": "46:55"},
@@ -180,34 +196,38 @@ const FILMS = [
 const all = (s) => [...root.querySelectorAll(s)], one = (s) => root.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const items = all('.tapes li'), tapes = items.map((li) => li.firstElementChild);
-const screen = one('.screen'), strip = one('.reelstrip'), snowEl = one('.snow'), tv = one('.tv'), slot = one('.slot'), knob = one('.knob i'), playBtn = one('.go');
+const screen = one('.screen'), snowEl = one('.snow'), tv = one('.tv'), slot = one('.slot'), knob = one('.knob i'), playBtn = one('.go');
 const SEG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
 const wait = (ms) => new Promise((r) => setTimeout(r, calm.matches ? 0 : ms));
-let film = -1, frame = 0, loaded = -1, busy = false, inside = false, touched = false, seen = true, turns = 0, dead = false, next = null, reveal = 0;
+let film = -1, loaded = -1, busy = false, inside = false, touched = false, seen = false, turns = 0, next = null, reveal = 0;
 let order = FILMS.map((_, i) => FILMS.length - 1 - i); /* bottom of the stack first */
 
-function clock(sec, playing) { /* no number given: the deck shows dashes */
+let lastClock = '';
+function clock(sec, playing) {
+const value = (sec === undefined ? '-' : Math.floor(sec)) + (playing ? 'p' : 's');
+if (lastClock === value) return;
+lastClock = value; /* no number given: the deck shows dashes */
 const s = sec === undefined ? '----' : String(Math.floor(sec / 60)).padStart(2, ' ') + String(Math.floor(sec % 60)).padStart(2, '0');
 all('.vfd svg[data-d]').forEach((d, i) => { const on = s[i] === ' ' ? '' : s[i] === '-' ? 'g' : SEG[+s[i]]; [...d.children].forEach((p) => p.classList.toggle('on', on.includes(p.dataset.s))); });
 one('.vfd [data-s=colon]').classList.add('on');
 one('.vfd [data-s=play]').classList.toggle('on', !!playing);
 }
-/* the no-signal picture: drawn about 14 times a second while no film is showing */
-const g = snowEl.getContext('2d'), px = g.createImageData(256, 144);
-let roll = 0;
+/* the no-signal picture: drawn about 12 times a second while no film is showing */
+// Randomly sample a noise tile instead of generating 36,864 pixels per tick.
+const g = snowEl.getContext('2d', {alpha:false});
+const tile = document.createElement('canvas');
+tile.width = 512; tile.height = 288;
+const source = tile.getContext('2d'), pixels = source.createImageData(512,288);
+const grain = new Uint32Array(pixels.data.buffer);
+for(let i=0;i<grain.length;i++) grain[i] = 0xff000000 | ((38 + Math.random()*140 | 0) * 0x010101);
+source.putImageData(pixels,0,0);
 function snow() {
-roll = (roll + 5) % 190;
-for (let y = 0; y < 144; y++) {
-const near = Math.abs(y - roll + 20), band = near < 16 ? (16 - near) * 3.2 : 0, tear = Math.random() > .985 ? 60 : 0;
-for (let x = 0; x < 256; x++) { const n = (y * 256 + x) * 4, v = 34 + Math.random() * 128 + band + tear; px.data[n] = v; px.data[n + 1] = v; px.data[n + 2] = v * 1.04; px.data[n + 3] = 255; }
-}
-g.putImageData(px, 0, 0);
+g.drawImage(tile, Math.floor(Math.random()*256), Math.floor(Math.random()*144), 256,144,0,0,256,144);
 }
 function say(big, small, arrow) {
 one('.osd b').textContent = big; one('.osd em').textContent = small || '';
 one('.osd').classList.toggle('point', !!arrow);
 }
-function setFrame(n) { frame = n; strip.style.transform = 'translateY(-' + n * 25 + '%)'; }
 function text() {
 const f = FILMS[film];
 root.classList.toggle('idle', !f);
@@ -240,31 +260,34 @@ function settle() { order.forEach((i, lv) => items[i].style.setProperty('--lv', 
 
 /* where the tape has to travel, measured from its resting place to the slot */
 function route(i) {
-const label = tapes[i].querySelector('.name'), a = label.getBoundingClientRect(), b = slot.getBoundingClientRect(), t = tapes[i].getBoundingClientRect();
-const cx = a.left + a.width / 2, cy = a.top + a.height / 2, scale = b.width * .955 / (a.width * 3.9 / 3.3);
-tapes[i].style.transformOrigin = (cx - t.left) / t.width * 100 + '% ' + (cy - t.top) / t.height * 100 + '%';
-const top = (cy - t.top - a.width * .262 / 3.3) / t.height * 100;
-return { x: b.left + b.width / 2 - cx, y: b.top + b.height / 2 - cy, s: scale, w: t.width, top: 'inset(' + top + '% 0 0 0)' };
+const label = tapes[i].querySelector('.name'), b = slot.getBoundingClientRect(), t = items[i].getBoundingClientRect();
+const w = label.offsetWidth, cx = label.offsetLeft + w / 2, cy = label.offsetTop + label.offsetHeight / 2;
+const scale = b.width * .955 / (w * 3.9 / 3.3);
+tapes[i].style.transformOrigin = cx + 'px ' + cy + 'px';
+const top = (cy - w * .262 / 3.3) / t.height * 100;
+return { x: b.left + b.width / 2 - t.left - cx, y: b.top + b.height / 2 - t.top - cy, s: scale, w: t.width, top: 'inset(' + top + '% 0 0 0)' };
 }
 const T = (x, y, r, s) => 'translate(' + x + 'px,' + y + 'px) rotate(' + r + 'deg) scale(' + s + ')';
 async function insert(i) {
 const el = tapes[i], r = route(i), li = items[i], lift = -Math.min(70, r.w * .18), whole = 'inset(0 0 0 0)';
-li.style.zIndex = 30; el.blur();
+const startPose = getComputedStyle(el).transform;
+li.style.zIndex = 30; el.classList.add('transit'); el.blur();
+el.getAnimations().forEach(a=>a.cancel());
 if (!calm.matches) {
 const fly = el.animate([
-{ transform: T(0, 0, 0, 1), easing: 'cubic-bezier(.4,0,.7,1)', filter: 'drop-shadow(0 0 0 rgba(40,25,5,0))' },
+{ transform: startPose, easing: 'cubic-bezier(.4,0,.7,1)' },
 { transform: T(-r.w * .2, 0, 0, 1 + (r.s - 1) * .1), offset: .2, easing: 'cubic-bezier(.3,0,.5,1)' },
-{ transform: T(r.x * .42, r.y * .45 + lift, -7, 1 + (r.s * 1.12 - 1) * .55), offset: .55, easing: 'cubic-bezier(.4,0,.3,1)', filter: 'drop-shadow(-14px 34px 20px rgba(40,25,5,.45))' },
-{ transform: T(r.x, r.y + r.w * .012, 0, r.s * 1.13), offset: .9, filter: 'drop-shadow(-3px 8px 6px rgba(20,12,3,.5))' },
-{ transform: T(r.x, r.y, 0, r.s * 1.12), filter: 'drop-shadow(-2px 5px 4px rgba(20,12,3,.5))' }], { duration: 1080, fill: 'forwards' });
+{ transform: T(r.x * .42, r.y * .45 + lift, -7, 1 + (r.s * 1.12 - 1) * .55), offset: .55, easing: 'cubic-bezier(.4,0,.3,1)' },
+{ transform: T(r.x, r.y + r.w * .012, 0, r.s * 1.13), offset: .9 },
+{ transform: T(r.x, r.y, 0, r.s * 1.12) }], { duration: 1080, fill: 'forwards' });
 setTimeout(() => { order = order.filter((n) => n !== i); settle(); }, 260);
 setTimeout(() => tv.classList.add('open'), 760);
 await fly.finished;
 root.classList.add('dark');
 await el.animate([
-{ transform: T(r.x, r.y, 0, r.s * 1.12), clipPath: whole, filter: 'brightness(1)' },
-{ transform: T(r.x, r.y, 0, r.s), clipPath: r.top, filter: 'brightness(.9)', offset: .5 },
-{ transform: T(r.x, r.y, 0, r.s * .965), clipPath: r.top, filter: 'brightness(.22)' }], { duration: 430, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' }).finished;
+{ transform: T(r.x, r.y, 0, r.s * 1.12), clipPath: whole, opacity:1 },
+{ transform: T(r.x, r.y, 0, r.s), clipPath: r.top, opacity:.92, offset: .5 },
+{ transform: T(r.x, r.y, 0, r.s * .965), clipPath: r.top, opacity:.24 }], { duration: 430, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' }).finished;
 fly.cancel();
 tv.classList.remove('open');
 one('.tv').animate([{ transform: 'none' }, { transform: 'translateY(1.5px)' }, { transform: 'none' }], { duration: 130 });
@@ -272,6 +295,7 @@ one('.tv').animate([{ transform: 'none' }, { transform: 'translateY(1.5px)' }, {
 order = order.filter((n) => n !== i); settle();
 li.style.visibility = 'hidden';
 el.getAnimations().forEach((a) => a.cancel());
+el.classList.remove('transit');
 loaded = i;
 }
 async function eject(more) {
@@ -279,7 +303,7 @@ const i = loaded; if (i < 0) return;
 stop(more);
 order.push(i);
 const li = items[i], el = tapes[i];
-li.style.transition = 'none'; settle(); li.style.zIndex = 30;
+el.classList.add('transit'); li.style.transition = 'none'; settle(); li.style.zIndex = 30;
 const old = el.style.transform; el.style.transition = 'none'; el.style.transform = 'none';
 const r = route(i); el.style.transform = old;
 loaded = -1; text();
@@ -287,12 +311,12 @@ if (!calm.matches) {
 tv.classList.add('open'); await wait(160);
 li.style.visibility = '';
 await el.animate([
-{ transform: T(r.x, r.y, 0, r.s * .965), clipPath: r.top, filter: 'brightness(.22)' },
-{ transform: T(r.x, r.y, 0, r.s), clipPath: r.top, filter: 'brightness(.9)', offset: .45 },
-{ transform: T(r.x, r.y, 0, r.s * 1.12), clipPath: 'inset(0 0 0 0)', filter: 'brightness(1)' }], { duration: 340, easing: 'ease-out', fill: 'forwards' }).finished;
+{ transform: T(r.x, r.y, 0, r.s * .965), clipPath: r.top, opacity:.24 },
+{ transform: T(r.x, r.y, 0, r.s), clipPath: r.top, opacity:.92, offset: .45 },
+{ transform: T(r.x, r.y, 0, r.s * 1.12), clipPath: 'inset(0 0 0 0)', opacity:1 }], { duration: 340, easing: 'ease-out', fill: 'forwards' }).finished;
 tv.classList.remove('open');
 await el.animate([
-{ transform: T(r.x, r.y, 0, r.s * 1.12), clipPath: 'inset(0 0 0 0)', filter: 'none', easing: 'cubic-bezier(.4,0,.5,1)' },
+{ transform: T(r.x, r.y, 0, r.s * 1.12), clipPath: 'inset(0 0 0 0)', easing: 'cubic-bezier(.4,0,.5,1)' },
 { transform: T(r.x * .4, r.y * .4 - r.w * .34, 6, 1 + (r.s * 1.1 - 1) * .5), offset: .5, easing: 'cubic-bezier(.4,0,.6,1)' },
 { transform: T(0, -r.w * .09, 1, 1), offset: .8, easing: 'cubic-bezier(.6,0,1,1)' },
 { transform: T(0, 0, 0, 1), offset: .92 },
@@ -300,42 +324,164 @@ await el.animate([
 { transform: T(0, 0, 0, 1) }], { duration: 820 }).finished;
 el.getAnimations().forEach((a) => a.effect.getTiming().fill === 'forwards' && a.cancel());
 }
-li.style.visibility = ''; li.style.zIndex = ''; li.style.transition = ''; el.style.transition = '';
+li.style.visibility = ''; li.style.zIndex = ''; li.style.transition = ''; el.style.transition = ''; el.classList.remove('transit');
+}
+// The iframe API is requested only once, when the first tape is chosen.
+let api, player, session = 0, timer, retry;
+function loadAPI() {
+  if (window.YT?.Player) return Promise.resolve();
+  if (!api) api = new Promise(resolve => {
+    window.onYouTubeIframeAPIReady = resolve;
+    const script = document.createElement('script');
+    script.src = 'https://www.youtube.com/iframe_api';
+    script.async = true;
+    script.onerror = () => { api = null; };
+    document.head.append(script);
+  });
+  return api;
+}
+function disconnect() {
+  ++session;
+  clearTimeout(reveal);
+  clearTimeout(retry);
+  clearInterval(timer);
+  const old = player;
+  player = null;
+  old?.destroy();
+  screen.querySelector('iframe')?.remove();
+  screen.querySelector('.retry')?.remove();
 }
 function stop(more) {
-clearTimeout(reveal);
-const v = screen.querySelector('iframe'); if (v) v.remove();
-root.classList.remove('on'); if (!more) root.classList.remove('dark');
-snow(); say('EJECT'); clock();
+  disconnect();
+  root.classList.remove('on');
+  if (!more) root.classList.remove('dark');
+  snow(); say('EJECT'); clock();
 }
-/* static clears only once the film is really running */
-function picture() { clearTimeout(reveal); if (loaded >= 0) root.classList.add('on'); }
-function start() {
-const f = FILMS[loaded];
-root.classList.add('dark'); clock(canEmbed ? 0 : f.secs, true); text(); say('PLAY');
-if (!canEmbed) { strip.src = f.strip; setFrame(0); reveal = setTimeout(picture, begin === loaded ? 0 : 650); return; }
-const v = document.createElement('iframe');
-v.src = 'https://www.youtube-nocookie.com/embed/' + f.id + '?autoplay=1&rel=0&playsinline=1&enablejsapi=1';
-v.title = f.title; v.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; v.allowFullscreen = true;
-v.referrerPolicy = 'strict-origin-when-cross-origin';
-v.onload = () => v.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*');
-screen.append(v);
-reveal = setTimeout(picture, 4000); /* in case the browser blocks autoplay, so the player's own button shows */
+function start(position = 0, attempts = 0, settings = {}) {
+  disconnect();
+  const id = session, f = FILMS[loaded];
+  const current = () => session === id && loaded >= 0;
+  let last = position, state = -1, recovering = false;
+  root.classList.add('dark');
+  clock(position, true);
+  text(); say('PLAY');
+  const v = document.createElement('iframe');
+  const params = new URLSearchParams({
+    autoplay: '1', rel: '0', playsinline: '1', controls: '1',
+    enablejsapi: '1', origin: location.origin
+  });
+  if (position > 0) params.set('start', Math.floor(position));
+  if (settings.muted || settings.volume === 0) params.set('mute','1');
+  v.src = 'https://www.youtube-nocookie.com/embed/' + f.id + '?' + params;
+  v.title = f.title;
+  v.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  v.allowFullscreen = true;
+  v.referrerPolicy = 'strict-origin-when-cross-origin';
+  screen.append(v);
+
+  function picture() {
+    if (!current() || recovering) return;
+    clearTimeout(reveal);
+    root.classList.add('on');
+  }
+  function update(p) {
+    if (!current() || recovering) return;
+    const time = p.getCurrentTime?.();
+    if (Number.isFinite(time) && time >= 0 && (time > 0 || state === 1)) {
+      last = time;
+      clock(time, state === 1);
+    }
+  }
+  function changed({target:p, data}) {
+    if (!current() || recovering) return;
+    state = data;
+    if (state === YT.PlayerState.ENDED) {
+      out();
+    } else if (state === YT.PlayerState.PLAYING || state === YT.PlayerState.PAUSED) {
+      picture();
+      update(p);
+    }
+  }
+  function failed({target:p, data}) {
+    if (!current() || recovering) return;
+    // Only retry a transient HTML5 playback error. Leave embed restrictions,
+    // blocked autoplay, pauses and all other errors to YouTube's controls.
+    if (data !== 5 || state === 2) { picture(); return; }
+    const time = p.getCurrentTime?.();
+    const resume = Number.isFinite(time) && time > 0 ? time : last;
+    const prefs = { muted:p.isMuted?.(), rate:p.getPlaybackRate?.(), volume:p.getVolume?.() };
+    if (attempts >= 2) {
+      disconnect();
+      root.classList.remove('on');
+      say('SIGNAL LOST', 'RETRY');
+      const retryButton = document.createElement('button');
+      retryButton.className = 'retry';
+      retryButton.setAttribute('aria-label','Retry from the last position');
+      retryButton.onclick = () => { if (!busy) start(resume, 0, prefs); };
+      screen.append(retryButton);
+      one('.yt').href = 'https://www.youtube.com/watch?v=' + f.id + '&t=' + Math.floor(resume);
+      return;
+    }
+    recovering = true;
+    clearInterval(timer);
+    root.classList.remove('on');
+    say('LOADING', f.name.toUpperCase());
+    retry = setTimeout(() => {
+      if (current()) start(resume, attempts + 1, prefs);
+    }, 350 * (attempts + 1));
+  }
+  // A blocked API must still leave the normal YouTube controls usable.
+  reveal = setTimeout(picture, 3500);
+  loadAPI().then(() => {
+    if (!current()) return;
+    player = new YT.Player(v, { events: {
+      onReady({target:p}) {
+        if (!current()) return;
+        if (settings.muted) p.mute();
+        if (Number.isFinite(settings.volume)) p.setVolume(settings.volume);
+        if (settings.rate && settings.rate !== 1) p.setPlaybackRate(settings.rate);
+        timer = setInterval(() => {
+          if (!current() || recovering) return;
+          const value = p.getPlayerState();
+          if (value === YT.PlayerState.ENDED) out();
+          else if (value === YT.PlayerState.PLAYING) update(p);
+        }, 500);
+      },
+      onStateChange: changed,
+      onError: failed,
+      onAutoplayBlocked: picture
+    }});
+  });
 }
 async function play(i) {
 touched = true;
 if (busy) { next = i; return; }
 if (loaded === i) return;
-busy = true; begin = undefined;
+busy = true;
+loadAPI();
 if (innerWidth < 900) tv.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
 show(i);
-if (loaded >= 0) { const out = eject(true); await Promise.race([out, wait(5000)]); }
+if (loaded >= 0) { await eject(true); }
 say('LOADING', FILMS[i].name.toUpperCase()); clock(FILMS[i].secs);
-await insert(i); await wait(120);
-start(); busy = false;
-if (next !== null && next !== loaded) { const n = next; next = null; play(n); } else next = null;
+await insert(i);
+busy = false;
+const pending = next;
+next = null;
+// Avoid starting a stream that the visitor already replaced in flight.
+if (pending !== null && pending !== loaded) play(pending);
+else start();
 }
-async function out() { touched = true; if (busy || loaded < 0) return; busy = true; await eject(); busy = false; show(inside && tapes.findIndex((t) => t.matches(':hover')) >= 0 ? tapes.findIndex((t) => t.matches(':hover')) : -1); }
+async function out() {
+  touched = true;
+  if (busy || loaded < 0) return;
+  busy = true;
+  await eject();
+  busy = false;
+  const pending = next;
+  next = null;
+  if (pending !== null) { play(pending); return; }
+  show(inside ? tapes.findIndex(t => t.matches(':hover')) : -1);
+}
 const pick = () => play(film >= 0 ? film : order[order.length - 1]);
 const toggle = () => (loaded >= 0 ? out() : pick());
 const surf = (i) => { if (!busy && loaded < 0) show(i); };
@@ -350,33 +496,22 @@ on(one('.k-eject'), 'click', out);
 on(one('.knob'), 'click', () => { touched = true; surf((film + 1) % FILMS.length); });
 on(one('.set'), 'mouseenter', () => { inside = true; });
 on(one('.set'), 'mouseleave', () => { inside = false; if (!busy && loaded < 0) show(-1); });
-on(window, 'message', (e) => {
-const v = screen.querySelector('iframe'); if (!v || e.source !== v.contentWindow || !/youtube/.test(e.origin)) return;
-let m; try { m = JSON.parse(e.data); } catch (_) { return; }
-const n = m && m.info; if (!n) return;
-if (typeof n.currentTime === 'number') clock(n.currentTime, true);
-if (n.playerState === 1) picture();
-if (n.playerState === 0) out();
+const watch = new IntersectionObserver(([entry]) => {
+  seen = entry.isIntersecting;
+  root.classList.toggle('near',seen);
 });
-const watch = new IntersectionObserver((e) => { seen = e[0].isIntersecting; }); watch.observe(tv);
-const fuzz = setInterval(() => { if (seen && !document.hidden && !calm.matches && !root.classList.contains('on')) snow(); }, 70);
-/* the previews only move where YouTube cannot play */
-const flick = setInterval(() => {
-if (canEmbed || calm.matches || !root.classList.contains('on')) return;
-if (frame < 3 || begin === loaded) return setFrame((frame + 1) % 4);
-root.classList.remove('on'); say('PREVIEW OVER', 'FULL FILM ON YOUTUBE'); clock();
-}, 1100);
-if (!canEmbed) one('.yt').textContent = 'Watch the full film';
+watch.observe(tv);
+const fuzz = setInterval(() => {
+  if (seen && !busy && !document.hidden && !calm.matches && !root.classList.contains('on')) snow();
+}, 85);
 /* until someone touches the scene, the top tape slides out now and then */
 const nudge = setInterval(() => { if (touched || inside || busy || loaded >= 0 || calm.matches || !seen || document.hidden) return; const t = tapes[order[order.length - 1]]; t.animate([{ transform: 'none' }, { transform: 'translateX(-9%) rotate(-1.2deg)', offset: .4 }, { transform: 'translateX(-9%) rotate(-1.2deg)', offset: .6 }, { transform: 'none' }], { duration: 1100, easing: 'ease-in-out' }); }, 4200);
 snow();
-root.classList.toggle('live', canEmbed);
-settle(); show(begin === undefined ? -1 : begin);
-if (begin !== undefined) { touched = true; order = order.filter((n) => n !== begin); settle(); items[begin].style.visibility = 'hidden'; loaded = begin; start(); }
-if (!canEmbed) FILMS.forEach((f) => { const im = new Image(); im.src = f.strip; });
-return () => { dead = true; [fuzz, flick, nudge].forEach(clearInterval); clearTimeout(reveal); watch.disconnect(); offs.forEach((f) => f()); };
+root.classList.add('live');
+settle(); show(-1);
+return () => { disconnect(); clearInterval(fuzz); clearInterval(nudge); watch.disconnect(); offs.forEach((f) => f()); };
 }
-reelPlayer(document.getElementById('reel'), true);
+reelPlayer(document.getElementById('reel'));
 </script>
 </body>
 </html>
