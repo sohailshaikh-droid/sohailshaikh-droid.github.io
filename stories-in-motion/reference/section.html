@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stories in motion</title>
+<style>
+@font-face{font-family:"Hanken Grotesk";font-weight:400;src:url(../fonts/hanken-grotesk-400.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:600;src:url(../fonts/hanken-grotesk-600.woff2) format("woff2")}
+@font-face{font-family:"Young Serif";font-weight:400;src:url(../fonts/young-serif-400.woff2) format("woff2")}
+@font-face{font-family:"Nanum Pen Script";font-weight:400;src:url(../fonts/nanum-pen-script-400.woff2) format("woff2")}
+@font-face{font-family:"VT323";font-weight:400;src:url(../fonts/vt323-400.woff2) format("woff2")}
+body{margin:0}
+.reel{container-type:inline-size;position:relative;isolation:isolate;overflow:hidden;color:#14201d;font-family:"Hanken Grotesk",system-ui,sans-serif;background:url(../images/grain.webp) 0 0/700px auto,linear-gradient(#efe5b4,#f3dfa6);--glow:#e0337e}
+.reel *{box-sizing:border-box}
+.reel button{font-family:inherit;cursor:pointer;border:0;padding:0;background:none;color:inherit}
+.reel :focus-visible{outline:3px solid #14201d;outline-offset:3px}
+.reel.dark :focus-visible{outline-color:#f6e9c4}
+.palm{position:absolute;z-index:-3;right:-10%;top:-40px;width:900px;height:620px;opacity:.36;mix-blend-mode:multiply;background:url(../images/palm-shadow.webp) 0 0/100% 100%}
+.night{position:absolute;z-index:-2;inset:0;background:linear-gradient(#17120d,#2b1c10 72%,#3a2615);opacity:0;transition:opacity .9s ease}
+.dark .night{opacity:.95}
+.wrap{--u:min(102px,calc((100cqw - 72px)/12.3));width:calc(var(--u)*12.3);margin:0 auto;padding:72px 0 26px;transition:color .9s ease}
+.dark .wrap{color:#f3e7c8}
+.pen{margin:0 0 12px;font:400 30px/1 "Nanum Pen Script",cursive}
+.reel h2{margin:0;font:400 clamp(38px,5.2cqw,60px)/1.04 "Young Serif",Georgia,serif;letter-spacing:-.018em}
+.intro{margin:16px 0 0;max-width:620px;font-size:18px;line-height:1.5}
+.set{position:relative;height:calc(var(--u)*7.5);margin-top:22px}
+.tv{position:absolute;z-index:2;left:calc(var(--u)*-1);bottom:0;width:calc(var(--u)*10.4);aspect-ratio:1720/1273}
+.layer,.at{position:absolute}
+.layer{left:0;top:0;width:100%;height:100%;pointer-events:none}
+.body{transition:filter .9s ease}
+.dark .body{filter:brightness(.56) saturate(.9)}
+.halo{position:absolute;z-index:-1;left:-4%;top:-8%;width:108%;height:112%;background:radial-gradient(closest-side,var(--glow),transparent);opacity:0;filter:blur(30px);transition:opacity 1.1s ease}
+.dark .halo{opacity:.42}
+.spill{position:absolute;left:16%;top:69.4%;width:66%;height:5.5%;background:radial-gradient(closest-side,var(--glow),transparent);mix-blend-mode:screen;opacity:0;transition:opacity 1.1s ease;pointer-events:none}
+.dark .spill{opacity:.5}
+.screen{position:absolute;isolation:isolate;overflow:hidden;background:#050505}
+.screen>*{position:absolute;left:0;top:0;width:100%;height:100%;border:0}
+.reelstrip{height:auto!important;display:block}
+.reelstrip{visibility:hidden}.on .reelstrip{visibility:visible}
+.snow{z-index:3;pointer-events:none}
+.on .snow{transition:opacity .35s ease}
+.on .snow,.on .osd{opacity:0}
+.screen>.osd{z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.1);pointer-events:none;color:#fff;font:400 calc(var(--u)*.42)/1 VT323,monospace;letter-spacing:.03em;text-align:center}
+.osd span{padding:.14em .4em .1em;background:#0c0d0e}
+.osd b{font-weight:400;font-size:1.75em}
+.osd em{font-style:normal}
+.osd em:empty,.osd span:has(em:empty){display:none}
+.osd i{display:none;margin-left:.4em;border:.3em solid transparent;border-left:.48em solid #fff;border-right:0;animation:blink 1.1s steps(1) infinite}
+.osd.point i{display:inline-block}
+@keyframes blink{50%{opacity:0}}
+.idle .yt{display:none}
+.tube{pointer-events:none;box-shadow:inset 0 0 60px rgba(0,0,0,.55);background:repeating-linear-gradient(rgba(0,0,0,.06) 0 1px,transparent 1px 3px)}
+.glass{pointer-events:none;mix-blend-mode:screen;opacity:.5;transition:opacity .9s ease}
+.dark .glass{opacity:.12}
+.live.on .tube,.live.on .glass,.dark .hit{visibility:hidden}
+.flap{transform-origin:50% 0;transition:transform .2s ease-in}
+.open .flap{transform:scaleY(.07)}
+.vfd{display:flex;align-items:center;justify-content:center;gap:4%;background:#040807;border-radius:3px;box-shadow:inset 0 1px 5px #000}
+.vfd svg{height:58%;width:auto;fill:#7df3d6;overflow:visible}
+.vfd [data-s]{opacity:.07}
+.vfd .on{opacity:1;filter:drop-shadow(0 0 3px rgba(90,245,205,.85))}
+.key{border-radius:4px}
+.key:hover{background:rgba(255,240,200,.12)!important}
+.key:active{background:rgba(0,0,0,.35)!important}
+.knob{border-radius:50%}
+.knob i{position:absolute;left:46%;top:10%;width:8%;height:42%;background:#1b120a;border-radius:2px;transform-origin:50% 95%;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.stack{position:absolute;z-index:4;left:calc(var(--u)*8.246);bottom:calc(var(--u)*.096);width:calc(var(--u)*4.709);aspect-ratio:880/733;pointer-events:none}
+.dark .floor{opacity:.6}
+.tapes{margin:0;padding:0;list-style:none}
+.tapes li{position:absolute;z-index:var(--lv);transform:translateY(calc(var(--lv)*var(--u)*-.457));transition:transform .46s cubic-bezier(.34,1.5,.6,1)}
+.reel .tape{position:relative;display:block;width:100%;pointer-events:auto;transition:transform .28s cubic-bezier(.2,.8,.3,1),filter .9s ease}
+.tape img{display:block;width:100%;height:auto}
+.tape .lit{position:absolute;left:0;top:0;opacity:0;filter:sepia(.9) saturate(2.3) hue-rotate(2deg) brightness(.97);transition:opacity .2s}
+.tape[aria-pressed=true] .lit{opacity:1}
+.reel .tape[aria-pressed=true]{transform:translateX(-5%)}
+.reel .tape:hover,.reel .tape:focus-visible{transform:translateX(-10%) rotate(-1.2deg)}
+.dark .tape{filter:brightness(.62)}
+.dark .tape:hover,.dark .tape:focus-visible{filter:brightness(.95)}
+.name{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:6px;padding-left:7%;color:#1c2350;font:400 calc(var(--u)*.232)/1 "Nanum Pen Script",cursive;white-space:nowrap}
+.name span:last-child{width:15.5%;text-align:center;font-size:.86em}
+.info{position:absolute;z-index:3;left:calc(var(--u)*8.9);width:calc(var(--u)*3.4);bottom:calc(var(--u)*4.22)}
+.ask{margin:0;font:400 40px/1.02 "Nanum Pen Script",cursive;text-wrap:balance}
+.type{margin:12px 0 0;font-size:15px;line-height:1.35;font-weight:600;color:#821b10;transition:color .9s ease}
+.dark .type{color:#f3b09b}
+.about{margin:6px 0 16px;font-size:16px;line-height:1.45}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.reel .go{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;background:#14201d;color:#fbfaf6;font-size:16px;font-weight:600;text-decoration:none;border-radius:2px;transition:background .3s,color .3s}
+.reel .go:hover{background:#821b10}
+.dark .go{background:#f3e7c8;color:#14201d}
+.dark .go:hover{background:#fff}
+.yt{display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:inherit!important;text-underline-offset:4px}
+@container (max-width:900px){
+.wrap{--u:calc((100cqw - 20px)/8.4);width:auto;padding:64px 0 34px}
+.pen,.reel h2,.intro{padding:0 20px}
+.set{height:auto;margin-top:18px}
+.tv{position:relative;left:calc(10px - var(--u))}
+.info{position:static;width:auto;margin-top:calc(var(--u)*-.35);padding:0 20px;min-height:150px}
+.ask{font-size:34px}.type{margin:6px 0 12px}.about{display:none}
+.stack{--u:min(110px,calc((100cqw - 48px)/3.4));position:relative;left:calc(50% - var(--u)*2.354);bottom:auto;margin-top:calc(var(--u)*.02)}
+.reel .tape:hover,.reel .tape:focus-visible,.reel .tape[aria-pressed=true]{transform:translateX(-3%)}
+.osd{font-size:calc(var(--u)*.6)!important}
+.osd i{transform:rotate(90deg)}
+.key,.knob{display:none}
+}
+@media (prefers-reduced-motion:reduce){.osd i{animation:none}.reel *{transition:none!important}}
+</style>
+</head>
+<body>
+<section class="reel" id="reel" aria-labelledby="reel-title">
+<div class="night" aria-hidden="true"></div>
+<div class="palm" aria-hidden="true"></div>
+<div class="wrap">
+<p class="pen">The reel</p>
+<h2 id="reel-title">Stories in motion</h2>
+<p class="intro">Turning complex technology into something buyers can see, understand and remember. Every tape answers a question buyers really ask.</p>
+<div class="set">
+<div class="tv">
+<div class="halo" aria-hidden="true"></div>
+<img class="layer" src="../images/tv/tv-shadow.webp" alt="">
+<div class="screen" style="left: 12.61%; top: 9.772%; width: 74.779%; height: 57.038%">
+<img class="reelstrip" alt="">
+<canvas class="snow" width="256" height="144" aria-hidden="true"></canvas>
+<div class="osd point" aria-hidden="true"><span><b>NO TAPE</b></span><span><em>PICK A TAPE</em><i></i></span></div>
+<div class="tube" aria-hidden="true"></div>
+<img class="glass" src="../images/tv/tv-glass.webp" alt="">
+</div>
+<img class="layer body" src="../images/tv/tv.webp" alt="">
+<div class="spill" aria-hidden="true"></div>
+<div class="at slot" style="left: 15.767%; top: 79.167%; width: 34.233%; height: 6.881%"></div>
+<img class="at flap body" src="../images/tv/flap.webp" alt="" style="left: 15.698%; top: 79.104%; width: 34.36%; height: 6.991%">
+<div class="at vfd" aria-hidden="true" style="left: 53.785%; top: 79.372%; width: 16.82%; height: 6.127%"><svg viewBox="0 0 16 36"><path data-s="play" d="M1 9l14 9-14 9z"></path></svg><svg data-d viewBox="0 0 20 36" aria-hidden="true"><path data-s="a" d="M2 0h16l-3 3H5z"></path><path data-s="b" d="M20 1v16l-3-2V4z"></path><path data-s="c" d="M20 19v16l-3-3V21z"></path><path data-s="d" d="M2 36h16l-3-3H5z"></path><path data-s="e" d="M0 19v16l3-3V21z"></path><path data-s="f" d="M0 1v16l3-2V4z"></path><path data-s="g" d="M3 18l2-1.6h10l2 1.6-2 1.6H5z"></path></svg><svg data-d viewBox="0 0 20 36" aria-hidden="true"><path data-s="a" d="M2 0h16l-3 3H5z"></path><path data-s="b" d="M20 1v16l-3-2V4z"></path><path data-s="c" d="M20 19v16l-3-3V21z"></path><path data-s="d" d="M2 36h16l-3-3H5z"></path><path data-s="e" d="M0 19v16l3-3V21z"></path><path data-s="f" d="M0 1v16l3-2V4z"></path><path data-s="g" d="M3 18l2-1.6h10l2 1.6-2 1.6H5z"></path></svg><svg viewBox="0 0 5 36"><path data-s="colon" d="M0 9h5v5H0zM0 23h5v5H0z"></path></svg><svg data-d viewBox="0 0 20 36" aria-hidden="true"><path data-s="a" d="M2 0h16l-3 3H5z"></path><path data-s="b" d="M20 1v16l-3-2V4z"></path><path data-s="c" d="M20 19v16l-3-3V21z"></path><path data-s="d" d="M2 36h16l-3-3H5z"></path><path data-s="e" d="M0 19v16l3-3V21z"></path><path data-s="f" d="M0 1v16l3-2V4z"></path><path data-s="g" d="M3 18l2-1.6h10l2 1.6-2 1.6H5z"></path></svg><svg data-d viewBox="0 0 20 36" aria-hidden="true"><path data-s="a" d="M2 0h16l-3 3H5z"></path><path data-s="b" d="M20 1v16l-3-2V4z"></path><path data-s="c" d="M20 19v16l-3-3V21z"></path><path data-s="d" d="M2 36h16l-3-3H5z"></path><path data-s="e" d="M0 19v16l3-3V21z"></path><path data-s="f" d="M0 1v16l3-2V4z"></path><path data-s="g" d="M3 18l2-1.6h10l2 1.6-2 1.6H5z"></path></svg></div>
+<button class="at hit" type="button" aria-label="Play film" style="left: 12.785%; top: 10.008%; width: 74.43%; height: 56.567%"></button>
+<button class="at key k-play" type="button" aria-label="Play" style="left: 72.308%; top: 80.267%; width: 5.959%; height: 4.682%"></button>
+<button class="at key k-eject" type="button" aria-label="Eject the tape" style="left: 79.326%; top: 80.267%; width: 5.965%; height: 4.682%"></button>
+<button class="at knob" type="button" aria-label="Next channel" style="left: 81.948%; top: 67.973%; width: 3.651%; height: 4.925%"><i></i></button>
+</div>
+<div class="info">
+<p class="ask">Go on, pick a tape.</p>
+<p class="type">Six films, six buyer questions</p>
+<p class="about">Hover over a tape to see the question it answers. Click it, and it goes in the player.</p>
+<div class="acts"><button class="go" type="button">Play the top tape</button><a class="yt" href="https://www.youtube.com/watch?v=JDSKq4WCZMw" target="_blank" rel="noreferrer">Watch on YouTube</a></div>
+</div>
+<div class="stack">
+<img class="layer floor" src="../images/tv/tapes-shadow.webp" alt="">
+<ul class="tapes" aria-label="Films">
+<li style="left: 13.75%; width: 73.523%; bottom: calc(var(--u) * 0.6259); --lv: 5">
+<button class="tape" type="button" aria-pressed="false" aria-label="Play AI Voice Bots: intelligent voice support, 1:41"><img src="../images/tv/tape-1.webp" alt=""><img class="lit" src="../images/tv/tape-1.webp" alt="" style="clip-path: inset(46.934% 8.45% 11.4% 12.39%)"><span class="name" style="left: 8.487%; top: 46.934%; width: 83.062%; height: 41.666%"><span>AI Voice Bots</span><span>1:41</span></span></button>
+</li>
+<li style="left: 13.068%; width: 73.75%; bottom: calc(var(--u) * 0.6100); --lv: 4">
+<button class="tape" type="button" aria-pressed="false" aria-label="Play How to pick an AI vendor for your contact center, 46:55"><img src="../images/tv/tape-2.webp" alt=""><img class="lit" src="../images/tv/tape-2.webp" alt="" style="clip-path: inset(53.576% 8.45% 10.06% 12.49%)"><span class="name" style="left: 8.59%; top: 53.576%; width: 82.958%; height: 36.361%"><span>Picking an AI vendor</span><span>46:55</span></span></button>
+</li>
+<li style="left: 14.659%; width: 73.523%; bottom: calc(var(--u) * 0.6227); --lv: 3">
+<button class="tape" type="button" aria-pressed="false" aria-label="Play Build your agentic enterprise with Kapture AgentOS, 2:38"><img src="../images/tv/tape-3.webp" alt=""><img class="lit" src="../images/tv/tape-3.webp" alt="" style="clip-path: inset(48.057% 8.44% 11.27% 12.4%)"><span class="name" style="left: 8.501%; top: 48.057%; width: 83.055%; height: 40.669%"><span>AgentOS launch</span><span>2:38</span></span></button>
+</li>
+<li style="left: 12.273%; width: 73.523%; bottom: calc(var(--u) * 0.6195); --lv: 2">
+<button class="tape" type="button" aria-pressed="false" aria-label="Play Customer experience reinvented with Kapture’s agentic AI, 2:48"><img src="../images/tv/tape-4.webp" alt=""><img class="lit" src="../images/tv/tape-4.webp" alt="" style="clip-path: inset(49.739% 8.37% 10.72% 12.42%)"><span class="name" style="left: 8.516%; top: 49.739%; width: 83.115%; height: 39.542%"><span>Agentic AI for support</span><span>2:48</span></span></button>
+</li>
+<li style="left: 13.068%; width: 73.636%; bottom: calc(var(--u) * 0.6185); --lv: 1">
+<button class="tape" type="button" aria-pressed="false" aria-label="Play The future of CX is agentic AI. Here’s what that means., 2:12"><img src="../images/tv/tape-5.webp" alt=""><img class="lit" src="../images/tv/tape-5.webp" alt="" style="clip-path: inset(52.657% 8.39% 10.39% 12.47%)"><span class="name" style="left: 8.565%; top: 52.657%; width: 83.043%; height: 36.956%"><span>The future of CX</span><span>2:12</span></span></button>
+</li>
+<li style="left: 13.295%; width: 73.523%; bottom: calc(var(--u) * 0.6271); --lv: 0">
+<button class="tape" type="button" aria-pressed="false" aria-label="Play Talk CX to Me: Episode 2, 2:35"><img src="../images/tv/tape-6.webp" alt=""><img class="lit" src="../images/tv/tape-6.webp" alt="" style="clip-path: inset(50.998% 8.41% 10.55% 12.47%)"><span class="name" style="left: 8.567%; top: 50.998%; width: 83.026%; height: 38.455%"><span>Talk CX to Me, ep. 2</span><span>2:35</span></span></button>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<script>
+function reelPlayer(root, canEmbed, begin) {
+const FILMS = [
+{"id": "JDSKq4WCZMw", "secs": 101, "glow": "#e0337e", "ask": "Can a bot really handle my customers?", "type": "Product film for Kapture CX, 28K+ views", "title": "AI Voice Bots: intelligent voice support", "about": "The voice bot in action: it follows the caller, answers in context, and hands over to a person when it should.", "name": "AI Voice Bots", "time": "1:41"},
+{"id": "i_EzM6Q_ue4", "secs": 2815, "glow": "#c4552f", "ask": "How do I pick an AI vendor?", "type": "Podcast for Orvera AI, 14K+ views", "title": "How to pick an AI vendor for your contact center", "about": "Wio Bank’s Rachael Carliss and Orvera CEO Ali Merchant on vetting vendors and when a human should step in.", "name": "Picking an AI vendor", "time": "46:55"},
+{"id": "gUJJOHW5yk8", "secs": 158, "glow": "#9a4dff", "ask": "Can’t we just add AI to what we have?", "type": "Launch film for Kapture CX", "title": "Build your agentic enterprise with Kapture AgentOS", "about": "Bolting AI onto an old stack changes nothing. The launch film for what comes next: four parts, one system.", "name": "AgentOS launch", "time": "2:38"},
+{"id": "Uah2kepUM_8", "secs": 168, "glow": "#c77dff", "ask": "Why can’t our chatbot fix anything?", "type": "Product film for Kapture CX", "title": "Customer experience reinvented with Kapture’s agentic AI", "about": "Deflecting customers isn’t helping them. See what changes when AI agents can resolve the problem.", "name": "Agentic AI for support", "time": "2:48"},
+{"id": "zbQiXTAkM60", "secs": 132, "glow": "#f28bb4", "ask": "What does agentic AI even mean?", "type": "Explainer for Kapture CX", "title": "The future of CX is agentic AI. Here’s what that means.", "about": "The plain answer: it plans, takes action across systems, and finishes the work within set controls.", "name": "The future of CX", "time": "2:12"},
+{"id": "8lgKulvPy78", "secs": 155, "glow": "#b57cc0", "ask": "So... voice AI or chat AI?", "type": "Video series for Kapture CX", "title": "Talk CX to Me: Episode 2", "about": "Honestly, neither wins. Straight talk on where AI fits, testing it safely, and bringing it into a business.", "name": "Talk CX to Me, ep. 2", "time": "2:35"}
+];
+const all = (s) => [...root.querySelectorAll(s)], one = (s) => root.querySelector(s);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const items = all('.tapes li'), tapes = items.map((li) => li.firstElementChild);
+const screen = one('.screen'), strip = one('.reelstrip'), snowEl = one('.snow'), tv = one('.tv'), slot = one('.slot'), knob = one('.knob i'), playBtn = one('.go');
+const SEG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+const wait = (ms) => new Promise((r) => setTimeout(r, calm.matches ? 0 : ms));
+let film = -1, frame = 0, loaded = -1, busy = false, inside = false, touched = false, seen = true, turns = 0, dead = false, next = null, reveal = 0;
+let order = FILMS.map((_, i) => FILMS.length - 1 - i); /* bottom of the stack first */
+
+function clock(sec, playing) { /* no number given: the deck shows dashes */
+const s = sec === undefined ? '----' : String(Math.floor(sec / 60)).padStart(2, ' ') + String(Math.floor(sec % 60)).padStart(2, '0');
+all('.vfd svg[data-d]').forEach((d, i) => { const on = s[i] === ' ' ? '' : s[i] === '-' ? 'g' : SEG[+s[i]]; [...d.children].forEach((p) => p.classList.toggle('on', on.includes(p.dataset.s))); });
+one('.vfd [data-s=colon]').classList.add('on');
+one('.vfd [data-s=play]').classList.toggle('on', !!playing);
+}
+/* the no-signal picture: drawn about 14 times a second while no film is showing */
+const g = snowEl.getContext('2d'), px = g.createImageData(256, 144);
+let roll = 0;
+function snow() {
+roll = (roll + 5) % 190;
+for (let y = 0; y < 144; y++) {
+const near = Math.abs(y - roll + 20), band = near < 16 ? (16 - near) * 3.2 : 0, tear = Math.random() > .985 ? 60 : 0;
+for (let x = 0; x < 256; x++) { const n = (y * 256 + x) * 4, v = 34 + Math.random() * 128 + band + tear; px.data[n] = v; px.data[n + 1] = v; px.data[n + 2] = v * 1.04; px.data[n + 3] = 255; }
+}
+g.putImageData(px, 0, 0);
+}
+function say(big, small, arrow) {
+one('.osd b').textContent = big; one('.osd em').textContent = small || '';
+one('.osd').classList.toggle('point', !!arrow);
+}
+function setFrame(n) { frame = n; strip.style.transform = 'translateY(-' + n * 25 + '%)'; }
+function text() {
+const f = FILMS[film];
+root.classList.toggle('idle', !f);
+tapes.forEach((t, i) => t.setAttribute('aria-pressed', i === film));
+if (!f) {
+one('.ask').textContent = 'Go on, pick a tape.';
+one('.type').textContent = 'Six films, six buyer questions';
+one('.about').textContent = 'Hover over a tape to see the question it answers. Click it, and it goes in the player.';
+playBtn.textContent = 'Play the top tape';
+one('.hit').setAttribute('aria-label', 'Play the top tape');
+return;
+}
+one('.ask').textContent = '“' + f.ask + '”';
+one('.type').textContent = f.type;
+one('.about').textContent = f.about;
+one('.yt').href = 'https://www.youtube.com/watch?v=' + f.id;
+playBtn.textContent = loaded === film ? 'Eject tape' : 'Play film';
+one('.hit').setAttribute('aria-label', 'Play ' + f.title);
+root.style.setProperty('--glow', f.glow);
+}
+/* choosing a tape never changes the picture: only a loaded tape can do that */
+function show(i) {
+if (i !== film && i >= 0) knob.style.transform = 'rotate(' + ++turns * 30 + 'deg)';
+film = i; text();
+if (loaded >= 0 || busy) return;
+if (i < 0) { say('NO TAPE', 'PICK A TAPE', true); clock(); }
+else { say(FILMS[i].name.toUpperCase(), 'CLICK TO PLAY'); clock(FILMS[i].secs); }
+}
+function settle() { order.forEach((i, lv) => items[i].style.setProperty('--lv', lv)); }
+
+/* where the tape has to travel, measured from its resting place to the slot */
+function route(i) {
+const label = tapes[i].querySelector('.name'), a = label.getBoundingClientRect(), b = slot.getBoundingClientRect(), t = tapes[i].getBoundingClientRect();
+const cx = a.left + a.width / 2, cy = a.top + a.height / 2, scale = b.width * .955 / (a.width * 3.9 / 3.3);
+tapes[i].style.transformOrigin = (cx - t.left) / t.width * 100 + '% ' + (cy - t.top) / t.height * 100 + '%';
+const top = (cy - t.top - a.width * .262 / 3.3) / t.height * 100;
+return { x: b.left + b.width / 2 - cx, y: b.top + b.height / 2 - cy, s: scale, w: t.width, top: 'inset(' + top + '% 0 0 0)' };
+}
+const T = (x, y, r, s) => 'translate(' + x + 'px,' + y + 'px) rotate(' + r + 'deg) scale(' + s + ')';
+async function insert(i) {
+const el = tapes[i], r = route(i), li = items[i], lift = -Math.min(70, r.w * .18), whole = 'inset(0 0 0 0)';
+li.style.zIndex = 30; el.blur();
+if (!calm.matches) {
+const fly = el.animate([
+{ transform: T(0, 0, 0, 1), easing: 'cubic-bezier(.4,0,.7,1)', filter: 'drop-shadow(0 0 0 rgba(40,25,5,0))' },
+{ transform: T(-r.w * .2, 0, 0, 1 + (r.s - 1) * .1), offset: .2, easing: 'cubic-bezier(.3,0,.5,1)' },
+{ transform: T(r.x * .42, r.y * .45 + lift, -7, 1 + (r.s * 1.12 - 1) * .55), offset: .55, easing: 'cubic-bezier(.4,0,.3,1)', filter: 'drop-shadow(-14px 34px 20px rgba(40,25,5,.45))' },
+{ transform: T(r.x, r.y + r.w * .012, 0, r.s * 1.13), offset: .9, filter: 'drop-shadow(-3px 8px 6px rgba(20,12,3,.5))' },
+{ transform: T(r.x, r.y, 0, r.s * 1.12), filter: 'drop-shadow(-2px 5px 4px rgba(20,12,3,.5))' }], { duration: 1080, fill: 'forwards' });
+setTimeout(() => { order = order.filter((n) => n !== i); settle(); }, 260);
+setTimeout(() => tv.classList.add('open'), 760);
+await fly.finished;
+root.classList.add('dark');
+await el.animate([
+{ transform: T(r.x, r.y, 0, r.s * 1.12), clipPath: whole, filter: 'brightness(1)' },
+{ transform: T(r.x, r.y, 0, r.s), clipPath: r.top, filter: 'brightness(.9)', offset: .5 },
+{ transform: T(r.x, r.y, 0, r.s * .965), clipPath: r.top, filter: 'brightness(.22)' }], { duration: 430, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' }).finished;
+fly.cancel();
+tv.classList.remove('open');
+one('.tv').animate([{ transform: 'none' }, { transform: 'translateY(1.5px)' }, { transform: 'none' }], { duration: 130 });
+}
+order = order.filter((n) => n !== i); settle();
+li.style.visibility = 'hidden';
+el.getAnimations().forEach((a) => a.cancel());
+loaded = i;
+}
+async function eject(more) {
+const i = loaded; if (i < 0) return;
+stop(more);
+order.push(i);
+const li = items[i], el = tapes[i];
+li.style.transition = 'none'; settle(); li.style.zIndex = 30;
+const old = el.style.transform; el.style.transition = 'none'; el.style.transform = 'none';
+const r = route(i); el.style.transform = old;
+loaded = -1; text();
+if (!calm.matches) {
+tv.classList.add('open'); await wait(160);
+li.style.visibility = '';
+await el.animate([
+{ transform: T(r.x, r.y, 0, r.s * .965), clipPath: r.top, filter: 'brightness(.22)' },
+{ transform: T(r.x, r.y, 0, r.s), clipPath: r.top, filter: 'brightness(.9)', offset: .45 },
+{ transform: T(r.x, r.y, 0, r.s * 1.12), clipPath: 'inset(0 0 0 0)', filter: 'brightness(1)' }], { duration: 340, easing: 'ease-out', fill: 'forwards' }).finished;
+tv.classList.remove('open');
+await el.animate([
+{ transform: T(r.x, r.y, 0, r.s * 1.12), clipPath: 'inset(0 0 0 0)', filter: 'none', easing: 'cubic-bezier(.4,0,.5,1)' },
+{ transform: T(r.x * .4, r.y * .4 - r.w * .34, 6, 1 + (r.s * 1.1 - 1) * .5), offset: .5, easing: 'cubic-bezier(.4,0,.6,1)' },
+{ transform: T(0, -r.w * .09, 1, 1), offset: .8, easing: 'cubic-bezier(.6,0,1,1)' },
+{ transform: T(0, 0, 0, 1), offset: .92 },
+{ transform: T(0, -2, 0, 1), offset: .96 },
+{ transform: T(0, 0, 0, 1) }], { duration: 820 }).finished;
+el.getAnimations().forEach((a) => a.effect.getTiming().fill === 'forwards' && a.cancel());
+}
+li.style.visibility = ''; li.style.zIndex = ''; li.style.transition = ''; el.style.transition = '';
+}
+function stop(more) {
+clearTimeout(reveal);
+const v = screen.querySelector('iframe'); if (v) v.remove();
+root.classList.remove('on'); if (!more) root.classList.remove('dark');
+snow(); say('EJECT'); clock();
+}
+/* static clears only once the film is really running */
+function picture() { clearTimeout(reveal); if (loaded >= 0) root.classList.add('on'); }
+function start() {
+const f = FILMS[loaded];
+root.classList.add('dark'); clock(canEmbed ? 0 : f.secs, true); text(); say('PLAY');
+if (!canEmbed) { strip.src = f.strip; setFrame(0); reveal = setTimeout(picture, begin === loaded ? 0 : 650); return; }
+const v = document.createElement('iframe');
+v.src = 'https://www.youtube-nocookie.com/embed/' + f.id + '?autoplay=1&rel=0&playsinline=1&enablejsapi=1';
+v.title = f.title; v.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; v.allowFullscreen = true;
+v.referrerPolicy = 'strict-origin-when-cross-origin';
+v.onload = () => v.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*');
+screen.append(v);
+reveal = setTimeout(picture, 4000); /* in case the browser blocks autoplay, so the player's own button shows */
+}
+async function play(i) {
+touched = true;
+if (busy) { next = i; return; }
+if (loaded === i) return;
+busy = true; begin = undefined;
+if (innerWidth < 900) tv.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
+show(i);
+if (loaded >= 0) { const out = eject(true); await Promise.race([out, wait(5000)]); }
+say('LOADING', FILMS[i].name.toUpperCase()); clock(FILMS[i].secs);
+await insert(i); await wait(120);
+start(); busy = false;
+if (next !== null && next !== loaded) { const n = next; next = null; play(n); } else next = null;
+}
+async function out() { touched = true; if (busy || loaded < 0) return; busy = true; await eject(); busy = false; show(inside && tapes.findIndex((t) => t.matches(':hover')) >= 0 ? tapes.findIndex((t) => t.matches(':hover')) : -1); }
+const pick = () => play(film >= 0 ? film : order[order.length - 1]);
+const toggle = () => (loaded >= 0 ? out() : pick());
+const surf = (i) => { if (!busy && loaded < 0) show(i); };
+
+const offs = [];
+const on = (el, ev, fn) => { el.addEventListener(ev, fn); offs.push(() => el.removeEventListener(ev, fn)); };
+tapes.forEach((t, i) => { on(t, 'click', () => play(i)); on(t, 'mouseenter', () => i !== film && surf(i)); on(t, 'focus', () => i !== film && surf(i)); });
+on(one('.hit'), 'click', pick);
+on(playBtn, 'click', toggle);
+on(one('.k-play'), 'click', () => { if (loaded < 0) pick(); });
+on(one('.k-eject'), 'click', out);
+on(one('.knob'), 'click', () => { touched = true; surf((film + 1) % FILMS.length); });
+on(one('.set'), 'mouseenter', () => { inside = true; });
+on(one('.set'), 'mouseleave', () => { inside = false; if (!busy && loaded < 0) show(-1); });
+on(window, 'message', (e) => {
+const v = screen.querySelector('iframe'); if (!v || e.source !== v.contentWindow || !/youtube/.test(e.origin)) return;
+let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+const n = m && m.info; if (!n) return;
+if (typeof n.currentTime === 'number') clock(n.currentTime, true);
+if (n.playerState === 1) picture();
+if (n.playerState === 0) out();
+});
+const watch = new IntersectionObserver((e) => { seen = e[0].isIntersecting; }); watch.observe(tv);
+const fuzz = setInterval(() => { if (seen && !document.hidden && !calm.matches && !root.classList.contains('on')) snow(); }, 70);
+/* the previews only move where YouTube cannot play */
+const flick = setInterval(() => {
+if (canEmbed || calm.matches || !root.classList.contains('on')) return;
+if (frame < 3 || begin === loaded) return setFrame((frame + 1) % 4);
+root.classList.remove('on'); say('PREVIEW OVER', 'FULL FILM ON YOUTUBE'); clock();
+}, 1100);
+if (!canEmbed) one('.yt').textContent = 'Watch the full film';
+/* until someone touches the scene, the top tape slides out now and then */
+const nudge = setInterval(() => { if (touched || inside || busy || loaded >= 0 || calm.matches || !seen || document.hidden) return; const t = tapes[order[order.length - 1]]; t.animate([{ transform: 'none' }, { transform: 'translateX(-9%) rotate(-1.2deg)', offset: .4 }, { transform: 'translateX(-9%) rotate(-1.2deg)', offset: .6 }, { transform: 'none' }], { duration: 1100, easing: 'ease-in-out' }); }, 4200);
+snow();
+root.classList.toggle('live', canEmbed);
+settle(); show(begin === undefined ? -1 : begin);
+if (begin !== undefined) { touched = true; order = order.filter((n) => n !== begin); settle(); items[begin].style.visibility = 'hidden'; loaded = begin; start(); }
+if (!canEmbed) FILMS.forEach((f) => { const im = new Image(); im.src = f.strip; });
+return () => { dead = true; [fuzz, flick, nudge].forEach(clearInterval); clearTimeout(reveal); watch.disconnect(); offs.forEach((f) => f()); };
+}
+reelPlayer(document.getElementById('reel'), true);
+</script>
+</body>
+</html>
