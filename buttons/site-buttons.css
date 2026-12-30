@@ -1,14 +1,16 @@
 /* Buttons for the whole site. Dim at rest, a little light on hover, full light on click.
-   .sb            dark button with the thin floating line      .sb-light   the light version
-   .sb-plain      no line (menu, small buttons)                .sb-sm      smaller
+   .sb            dark glass button                             .sb-light   the light version
+   .sb-plain      kept for the menu, same look                  .sb-sm      smaller
    .sb-night      use on dark backgrounds                      .sb-paper   use on cream cards
    .sb-fixed      add this when the button is already positioned with position:absolute */
-:is(.sb,#s#b#x){--line:rgba(20,32,29,.42);--on:#fff3d3;--hot:#fffbee;--h1:#ffeebf;--h2:rgba(255,224,150,.85);--h3:rgba(255,214,130,.4);--ink:#e9e2d0;--word:#fff;--ray:#fff6dc;--o:5px;isolation:isolate;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:56px;padding:0 30px;border:0;border-radius:15px;outline:0;background:linear-gradient(#1c2824,#121b18);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);color:var(--ink);font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:18px;font-weight:600;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .4s cubic-bezier(.2,1.9,.4,1),color .3s,text-shadow .3s}
+:is(.sb,#s#b#x){--line:transparent;--on:#fff3d3;--hot:#fffbee;--h1:#ffeebf;--h2:rgba(255,224,150,.85);--h3:rgba(255,214,130,.4);--ink:#e9e2d0;--word:#fff;--ray:#fff6dc;--o:0px;isolation:isolate;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:0 30px;border:0;border-radius:23px;outline:0;--glint:rgba(255,255,255,.17);background:linear-gradient(108deg,transparent 40%,var(--glint) 49% 51%,transparent 60%) 130% 0/260% 100% no-repeat,radial-gradient(58% 95% at 90% -12%,rgba(225,245,238,.42),rgba(190,225,212,.12) 55%,transparent),radial-gradient(70% 55% at 22% 122%,rgba(120,190,165,.34),transparent),linear-gradient(180deg,rgba(255,255,255,.1),transparent 34%),linear-gradient(rgba(24,36,32,.94),rgba(7,13,11,.96));box-shadow:inset 0 1.2px 0 rgba(255,255,255,.62),inset -1px 0 0 rgba(255,255,255,.3),inset 1px 0 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(170,225,205,.22),inset 0 6px 9px -6px rgba(255,255,255,.35),-5px 10px 16px -8px rgba(15,30,26,.62);color:var(--ink);font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:17.5px;font-weight:600;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .4s cubic-bezier(.2,1.9,.4,1),color .3s,text-shadow .3s,background-position .01s}
 :is(.sb:not(.sb-fixed),#s#b#x){position:relative}
-:is(.sb.sb-light,#s#b#x){--on:#ffc766;--hot:#ffb638;--ink:#1d2824;--word:#8c4a00;--ray:#ffab2e;background:linear-gradient(#fbf6ec,#f0e7d8);box-shadow:inset 0 1px 0 #fff}
+:is(.sb.sb-light,#s#b#x){--on:#ffc766;--hot:#ffb638;--ink:#1d2824;--word:#8c4a00;--ray:#ffab2e;--glint:rgba(255,255,255,.95);background:linear-gradient(108deg,transparent 40%,var(--glint) 49% 51%,transparent 60%) 130% 0/260% 100% no-repeat,radial-gradient(62% 105% at 90% -12%,#fff,rgba(255,255,255,.5) 50%,transparent),radial-gradient(70% 60% at 20% 122%,rgba(255,255,255,.9),transparent),linear-gradient(rgba(248,240,227,.95),rgba(228,215,196,.95));box-shadow:inset 0 1.2px 0 #fff,inset -1px 0 0 rgba(255,255,255,.95),inset 1px 0 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(150,120,80,.28),inset 0 7px 9px -6px #fff,-5px 10px 16px -8px rgba(60,55,40,.5)}
 :is(.sb,#s#b#x) svg{flex:none}
 :is(.sb,#s#b#x):active{transform:scale(.965);transition-duration:.07s}
-:is(.sb,#s#b#x):before{content:"";position:absolute;z-index:-1;inset:calc(var(--o)*-1);border:1.5px solid var(--line);border-radius:20px;pointer-events:none;transition:border-color .3s,box-shadow .35s}
+:is(.sb,#s#b#x):before{content:"";position:absolute;z-index:-1;inset:calc(var(--o)*-1);border:1.5px solid var(--line);border-radius:inherit;pointer-events:none;transition:border-color .3s,box-shadow .35s}
+/* a glint slides across the glass once when the mouse arrives */
+:is(.sb,#s#b#x):hover{background-position:-30% 0,0 0,0 0,0 0,0 0;transition:transform .4s cubic-bezier(.2,1.9,.4,1),color .3s,text-shadow .3s,background-position .8s cubic-bezier(.3,.1,.3,1)}
 /* a little */
 :is(.sb,#s#b#x):is(:hover,:focus-visible){z-index:0;color:#fffaf0;text-shadow:0 0 11px rgba(255,232,180,.7)}:is(.sb.sb-light,#s#b#x):is(:hover,:focus-visible){color:#1d2824;text-shadow:0 0 10px rgba(255,186,70,.6)}
 :is(.sb,#s#b#x):is(:hover,:focus-visible):before{border-color:color-mix(in srgb,var(--on) 42%,var(--line));box-shadow:0 0 8px rgba(255,232,175,.4)}:is(.sb,#s#b#x):focus-visible:before{border-color:var(--on)}:is(.sb,#s#b#x):focus-visible:before{outline:2px solid var(--ink-ring,#14201d);outline-offset:3px}
@@ -22,9 +24,9 @@
 :is(.sb.sb-lit,#s#b#x#on){z-index:0;color:var(--word);text-shadow:0 0 3px rgba(255,248,225,.9),0 0 11px rgba(255,226,160,.95),0 0 24px rgba(255,208,115,.7);transition-duration:.4s,.14s,.14s}:is(.sb.sb-light.sb-lit,#s#b#x#on){text-shadow:0 0 12px rgba(255,170,40,.65)}
 :is(.sb.sb-lit,#s#b#x#on):before{border-color:var(--hot);box-shadow:0 0 6px 2px var(--h1),0 0 18px 5px var(--h2),0 0 42px 9px var(--h3),inset 0 0 5px 1px var(--h1),inset 0 0 12px 3px var(--h2);transition-duration:.14s}
 /* versions */
-:is(.sb.sb-plain,#s#b#x){--o:0px}:is(.sb.sb-plain:not(.sb-lit,:hover,:focus-visible),#s#b#x):before{border-color:transparent}:is(.sb.sb-plain,#s#b#x):before{border-radius:13px}
-:is(.sb.sb-sm,#s#b#x){min-height:44px;padding:0 20px;border-radius:12px;font-size:16px}
-:is(.sb.sb-night,#s#b#x){--line:rgba(251,246,234,.4);--ink-ring:#fbf6ea}
+
+:is(.sb.sb-sm,#s#b#x){min-height:42px;padding:0 21px;border-radius:19px;font-size:16px}
+:is(.sb.sb-night,#s#b#x){--ink-ring:#fbf6ea}
 :is(.sb.sb-paper,#s#b#x){--ray:#ffab2e;--on:#ffb638;--hot:#ffa91f;--h1:#ffd27a;--h2:rgba(255,186,70,.75);--h3:rgba(255,176,50,.32)}
-@media (max-width:480px){:is(.sb,#s#b#x){min-height:54px;padding:0 22px;font-size:17px}:is(.sb.sb-sm,#s#b#x){min-height:44px;padding:0 16px;font-size:16px}}
+@media (max-width:480px){:is(.sb,#s#b#x){min-height:50px;padding:0 23px;font-size:17px}:is(.sb.sb-sm,#s#b#x){min-height:44px;padding:0 17px;font-size:16px}}
 @media (prefers-reduced-motion:reduce){:is(.sb,#s#b#x),:is(.sb,#s#b#x):before{transition:none}}

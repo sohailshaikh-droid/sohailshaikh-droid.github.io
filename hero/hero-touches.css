@@ -10,8 +10,8 @@
 #top .hs-sw:before{content:"";position:absolute;z-index:-1;inset:-3px;border-radius:99px;box-shadow:0 0 22px 5px rgba(46,200,120,.6);opacity:0;transition:opacity .5s}
 #top .hs-sw:after{content:"";position:absolute;left:4px;top:4px;width:29px;height:29px;border-radius:50%;background:linear-gradient(160deg,#fffaf0,#e3d8c4);box-shadow:-2px 3px 5px rgba(0,30,15,.5),inset 0 1px 0 #fff;transition:transform .4s cubic-bezier(.4,1.6,.5,1)}
 #top .on .hs-sw{background:linear-gradient(#1f7a4b,#2f9a62)}#top .on .hs-sw:after{transform:translateX(27px)}#top .on .hs-sw:before{opacity:1;animation:hs-glow 3s .5s ease-in-out infinite}@keyframes hs-glow{50%{opacity:.4}}
-#top.hs .hs-btns{flex-wrap:wrap;gap:24px}
+#top.hs .hs-btns{flex-wrap:wrap;gap:16px}
 /* ---- on a laptop the box sits a little higher, so its line is always on screen ---- */
 @media (min-width:1061px){#top .hs-stage{transform:translateY(-57%)}#top .hs-say{top:92%}}
-@media (max-width:480px){#top .hs-tags{font-size:15px;gap:12px 20px}#top .hs-tags .hs-open{font-size:17px;gap:11px}#top.hs .hs-btns{gap:19px}}
+@media (max-width:480px){#top .hs-tags{font-size:15px;gap:12px 20px}#top .hs-tags .hs-open{font-size:17px;gap:11px}#top.hs .hs-btns{gap:12px}}
 @media (prefers-reduced-motion:reduce){#top .hs-tags *,#top .hs-sw:before,#top .hs-sw:after{animation:none!important;transition:none!important}}
