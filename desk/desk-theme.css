@@ -410,10 +410,6 @@ section[aria-label="Results"] dt span {
   font-weight: 600;
 }
 /* buttons */
-#thinking [role="tab"][aria-selected="true"] {
-  background: var(--paper);
-  color: var(--ink);
-}
 #workflows > div > ul .font-mono {
   color: var(--paper);
 }

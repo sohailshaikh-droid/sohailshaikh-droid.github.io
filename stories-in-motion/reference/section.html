@@ -496,39 +496,45 @@ on(one('.set'), 'mouseleave', () => { inside = false; if (!busy && loaded < 0) s
 // Keep a still TV picture while the parent page scrolls past the reel.
 // Only the idle effects wait for scrolling to settle. Playback stays independent.
 const page = window.frameElement?.ownerDocument || document;
-let resume = 0;
-function scrolling() {
-  if (seen) {
-    seen = false;
-    root.classList.remove('near');
-  }
+let resume = 0, fuzz = 0, nudge = 0;
+function pauseAmbient() {
   clearTimeout(resume);
+  if (!seen) return;
+  seen = false;
+  root.classList.remove("near");
+  clearInterval(fuzz);
+  clearInterval(nudge);
+}
+function scrolling() {
+  pauseAmbient();
   resume = setTimeout(() => {
+    if (document.hidden || calm.matches) return;
     seen = true;
-    root.classList.add('near');
+    root.classList.add("near");
+    fuzz = setInterval(() => {
+      if (!busy && !root.classList.contains("on")) snow();
+    }, 85);
+    nudge = setInterval(() => { if (touched || inside || busy || loaded >= 0 || calm.matches || !seen || document.hidden) return; const t = tapes[order[order.length - 1]]; t.animate([{ transform: 'none' }, { transform: 'translateX(-9%) rotate(-1.2deg)', offset: .4 }, { transform: 'translateX(-9%) rotate(-1.2deg)', offset: .6 }, { transform: 'none' }], { duration: 1100, easing: 'ease-in-out' }); }, 4200);
   }, 150);
 }
 function stopAmbient() {
-  clearTimeout(resume);
-  page.removeEventListener('scroll', scrolling);
-  seen = false;
-  root.classList.remove('near');
+  pauseAmbient();
+  page.removeEventListener("scroll", scrolling);
+  document.removeEventListener("visibilitychange", scrolling);
+  calm.removeEventListener("change", scrolling);
 }
 const watch = new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) return stopAmbient();
-  page.addEventListener('scroll', scrolling, { passive: true });
+  page.addEventListener("scroll", scrolling, { passive: true });
+  document.addEventListener("visibilitychange", scrolling);
+  calm.addEventListener("change", scrolling);
   scrolling();
 });
 watch.observe(tv);
-const fuzz = setInterval(() => {
-  if (seen && !busy && !document.hidden && !calm.matches && !root.classList.contains('on')) snow();
-}, 85);
-/* until someone touches the scene, the top tape slides out now and then */
-const nudge = setInterval(() => { if (touched || inside || busy || loaded >= 0 || calm.matches || !seen || document.hidden) return; const t = tapes[order[order.length - 1]]; t.animate([{ transform: 'none' }, { transform: 'translateX(-9%) rotate(-1.2deg)', offset: .4 }, { transform: 'translateX(-9%) rotate(-1.2deg)', offset: .6 }, { transform: 'none' }], { duration: 1100, easing: 'ease-in-out' }); }, 4200);
 snow();
 root.classList.add('live');
 settle(); show(-1);
-return () => { disconnect(); clearInterval(fuzz); clearInterval(nudge); stopAmbient(); watch.disconnect(); offs.forEach((f) => f()); };
+return () => { disconnect(); stopAmbient(); watch.disconnect(); offs.forEach((f) => f()); };
 }
 reelPlayer(document.getElementById('reel'));
 </script>
