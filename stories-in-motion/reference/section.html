@@ -12,6 +12,11 @@
 @font-face{font-family:"VT323";font-weight:400;src:url(../fonts/vt323-400.woff2) format("woff2")}
 body{margin:0}
 .reel{container-type:inline-size;position:relative;isolation:isolate;overflow:hidden;color:#14201d;font-family:"Hanken Grotesk",system-ui,sans-serif;background:url(../images/grain.webp) 0 0/700px auto,linear-gradient(#efe5b4,#f3dfa6);--glow:#e0337e}
+/* Match the adjacent walls at the two edges only. */
+@media screen {
+  .reel {background-image:url(../images/grain.webp),linear-gradient(#efdfa0, #eee4b3 96px, #f3e0a7 calc(100% - 104px), #f3d78d)}
+  .reel .palm {mask-image:linear-gradient(transparent 40px, #000 140px)}
+}
 .reel *{box-sizing:border-box}
 .reel button{font-family:inherit;cursor:pointer;border:0;padding:0;background:none;color:inherit}
 .reel :focus-visible{outline:3px solid #14201d;outline-offset:3px}
