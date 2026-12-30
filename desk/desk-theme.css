@@ -312,8 +312,7 @@ h4.font-display {
 .rr-caption h3 {
   font-family: var(--serif);
 }
-.portfolio-label,
-#top .hero-diagram h2 {
+.portfolio-label {
   font: 400 1.75rem/1 var(--pen);
   letter-spacing: 0;
   text-transform: none;
@@ -335,8 +334,7 @@ h4.font-display {
 .rounded-full:is(.size-16, .size-20) {
   border-radius: 50%;
 }
-.bg-card.border,
-.hero-diagram {
+.bg-card.border {
   border-color: transparent;
   background: var(--card);
   box-shadow: var(--sun-sheet);
@@ -356,7 +354,7 @@ a.bg-card:hover {
 .bg-card.halftone {
   background-image: none;
 }
-.bg-card .bg-ink.border:not(.rounded-full, .hero-node) {
+.bg-card .bg-ink.border:not(.rounded-full) {
   background: var(--muted);
   border-color: transparent;
 }
