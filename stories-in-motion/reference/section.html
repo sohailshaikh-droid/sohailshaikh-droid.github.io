@@ -104,10 +104,6 @@ body{margin:0}
 .dark .type{color:#f3b09b}
 .about{margin:6px 0 16px;font-size:16px;line-height:1.45}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
-.reel .go{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;background:#14201d;color:#fbfaf6;font-size:16px;font-weight:600;text-decoration:none;border-radius:2px;transition:background .3s,color .3s}
-.reel .go:hover{background:#821b10}
-.dark .go{background:#f3e7c8;color:#14201d}
-.dark .go:hover{background:#fff}
 .yt{display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:inherit!important;text-underline-offset:4px}
 @container (max-width:900px){
 .wrap{--u:calc((100cqw - 20px)/8.4);width:auto;padding:64px 0 34px}
@@ -124,6 +120,7 @@ body{margin:0}
 }
 @media (prefers-reduced-motion:reduce){.osd i{animation:none}.reel *{transition:none!important}}
 </style>
+<link rel="stylesheet" href="/buttons/site-buttons.css">
 </head>
 <body>
 <section class="reel" id="reel" aria-labelledby="reel-title">
@@ -157,7 +154,7 @@ body{margin:0}
 <p class="ask">Go on, pick a tape.</p>
 <p class="type">Six films, six buyer questions</p>
 <p class="about">Hover over a tape to see the question it answers. Click it, and it goes in the player.</p>
-<div class="acts"><button class="go" type="button">Play the top tape</button><a class="yt" href="https://www.youtube.com/watch?v=JDSKq4WCZMw" target="_blank" rel="noreferrer">Watch on YouTube</a></div>
+<div class="acts"><button class="go sb sb-sm sb-paper" type="button"><span>Play the top tape</span></button><a class="yt" href="https://www.youtube.com/watch?v=JDSKq4WCZMw" target="_blank" rel="noreferrer">Watch on YouTube</a></div>
 </div>
 <div class="stack">
 <img class="layer floor" src="../images/tv/tapes-shadow.webp" alt="">
@@ -238,7 +235,7 @@ if (!f) {
 one('.ask').textContent = 'Go on, pick a tape.';
 one('.type').textContent = 'Six films, six buyer questions';
 one('.about').textContent = 'Hover over a tape to see the question it answers. Click it, and it goes in the player.';
-playBtn.textContent = 'Play the top tape';
+playBtn.querySelector('span').textContent = 'Play the top tape';
 one('.hit').setAttribute('aria-label', 'Play the top tape');
 return;
 }
@@ -246,7 +243,7 @@ one('.ask').textContent = '“' + f.ask + '”';
 one('.type').textContent = f.type;
 one('.about').textContent = f.about;
 one('.yt').href = 'https://www.youtube.com/watch?v=' + f.id;
-playBtn.textContent = loaded === film ? 'Eject tape' : 'Play film';
+playBtn.querySelector('span').textContent = loaded === film ? 'Eject tape' : 'Play film';
 one('.hit').setAttribute('aria-label', 'Play ' + f.title);
 root.style.setProperty('--glow', f.glow);
 }
@@ -543,5 +540,7 @@ return () => { disconnect(); stopAmbient(); watch.disconnect(); offs.forEach((f)
 }
 reelPlayer(document.getElementById('reel'));
 </script>
+<script src="/buttons/site-buttons.js"></script>
+<script>siteButtons();</script>
 </body>
 </html>
