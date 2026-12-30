@@ -49,10 +49,7 @@ body{margin:0}
 .on .screen{box-shadow:0 0 0 2px #100d0a,0 0 14px 2px #a9c8c837}
 .live.on .screen iframe,.reel button.retry{z-index:5}
 .live.on .screen {outline:1px solid #a6bdc257;outline-offset:0}
-.near .halo{will-change:opacity}
-.near .body{will-change:filter}
 .reel button.retry:focus-visible{outline-offset:-4px}
-.near .tape,.near .tapes li{will-change:transform}
 .reel .tape.transit{transition:none;pointer-events:none;filter:none}
 .reel .tape.transit img:first-child{filter:drop-shadow(-2px 6px 4px #28190559)}
 
@@ -496,9 +493,31 @@ on(one('.k-eject'), 'click', out);
 on(one('.knob'), 'click', () => { touched = true; surf((film + 1) % FILMS.length); });
 on(one('.set'), 'mouseenter', () => { inside = true; });
 on(one('.set'), 'mouseleave', () => { inside = false; if (!busy && loaded < 0) show(-1); });
+// Keep a still TV picture while the parent page scrolls past the reel.
+// Only the idle effects wait for scrolling to settle. Playback stays independent.
+const page = window.frameElement?.ownerDocument || document;
+let resume = 0;
+function scrolling() {
+  if (seen) {
+    seen = false;
+    root.classList.remove('near');
+  }
+  clearTimeout(resume);
+  resume = setTimeout(() => {
+    seen = true;
+    root.classList.add('near');
+  }, 150);
+}
+function stopAmbient() {
+  clearTimeout(resume);
+  page.removeEventListener('scroll', scrolling);
+  seen = false;
+  root.classList.remove('near');
+}
 const watch = new IntersectionObserver(([entry]) => {
-  seen = entry.isIntersecting;
-  root.classList.toggle('near',seen);
+  if (!entry.isIntersecting) return stopAmbient();
+  page.addEventListener('scroll', scrolling, { passive: true });
+  scrolling();
 });
 watch.observe(tv);
 const fuzz = setInterval(() => {
@@ -509,7 +528,7 @@ const nudge = setInterval(() => { if (touched || inside || busy || loaded >= 0 |
 snow();
 root.classList.add('live');
 settle(); show(-1);
-return () => { disconnect(); clearInterval(fuzz); clearInterval(nudge); watch.disconnect(); offs.forEach((f) => f()); };
+return () => { disconnect(); clearInterval(fuzz); clearInterval(nudge); stopAmbient(); watch.disconnect(); offs.forEach((f) => f()); };
 }
 reelPlayer(document.getElementById('reel'));
 </script>
