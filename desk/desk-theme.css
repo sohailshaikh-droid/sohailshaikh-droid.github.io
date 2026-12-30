@@ -372,43 +372,6 @@ a.bg-card:hover {
   box-shadow: var(--sun-flat);
 }
 
-/* sticky notes: the five results, and every "What changed" */
-section[aria-label="Results"] dl > div {
-  padding: 1.1rem 1rem 1rem;
-  box-shadow: var(--sun-sheet);
-  background: var(--note-yellow);
-  color: #14201d;
-}
-
-section[aria-label="Results"] dl > div:nth-child(1) {
-  rotate: -1.4deg;
-}
-section[aria-label="Results"] dl > div:nth-child(2) {
-  rotate: 0.9deg;
-  background: var(--note-blue);
-}
-section[aria-label="Results"] dl > div:nth-child(3) {
-  rotate: -0.6deg;
-}
-section[aria-label="Results"] dl > div:nth-child(4) {
-  rotate: 1.3deg;
-  background: var(--note-pink);
-}
-section[aria-label="Results"] dl > div:nth-child(5) {
-  rotate: -0.9deg;
-  background: var(--note-blue);
-}
-section[aria-label="Results"] dd {
-  font-weight: 400;
-  font-family: var(--pen);
-  color: #1c2350;
-  line-height: 0.95;
-  letter-spacing: 0;
-}
-section[aria-label="Results"] dt span {
-  opacity: 1;
-  font-weight: 600;
-}
 /* buttons */
 #workflows > div > ul .font-mono {
   color: var(--paper);
