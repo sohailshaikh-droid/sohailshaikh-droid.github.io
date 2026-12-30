@@ -1,5 +1,5 @@
 // Buttons for the whole site. Call siteButtons() once. It listens on the document, so it also works for buttons added later.
-// It returns a function that stops it. A click on any .sb sends light once round the button, then lights it up.
+// It returns a function that stops it. Light on press. Only confirmed clicks trigger actions.
 function siteButtons() {
 const NS = 'http://www.w3.org/2000/svg', calm = matchMedia('(prefers-reduced-motion:reduce)').matches, pass = new WeakSet(), off = new AbortController();
 const ring = (b) => { const w = b.offsetWidth, h = b.offsetHeight, o = parseFloat(getComputedStyle(b).getPropertyValue('--o')) || 0, W = w + o * 2 - 1.5, H = h + o * 2 - 1.5, q = Math.min(parseFloat(getComputedStyle(b, ':before').borderTopLeftRadius) || 12, H / 2);
@@ -10,13 +10,82 @@ const soft = new Map(), rest = (b) => { const s = soft.get(b); if (!s) return; s
 const find = (e) => e.composedPath().find((n) => n.classList && n.classList.contains('sb'));
 document.addEventListener('pointerover', (e) => { const b = find(e); if (e.pointerType !== 'mouse') return; soft.forEach((s, o) => { if (o !== b) rest(o); }); if (b) glide(b); }, { signal: off.signal });
 document.documentElement.addEventListener('pointerleave', () => soft.forEach((s, o) => rest(o)), { signal: off.signal });
-document.addEventListener('click', (e) => { const el = find(e);
-if (!el || calm) return; if (pass.has(el)) { pass.delete(el); return; }
-// Links to a section on this page wait 0.9s so the light can be seen. Everything else happens straight away
-const wait = e.detail > 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && (el.hasAttribute('data-wait') || (el.getAttribute('href') || '').startsWith('#'));
-if (wait) { e.preventDefault(); e.stopPropagation(); } if (el.classList.contains('sb-run')) return;
-rest(el); el.classList.remove('sb-lit'); el.classList.add('sb-run'); const s = ring(el);
-setTimeout(() => el.classList.add('sb-lit'), 420); setTimeout(() => { s.remove(); el.classList.remove('sb-run'); }, 640); if (wait) setTimeout(() => { pass.add(el); el.click(); }, 900); setTimeout(() => { el.classList.remove('sb-lit'); if (el.matches(':hover') && matchMedia('(hover:hover)').matches) glide(el); }, 1900);
-}, { capture: true, signal: off.signal });
-return () => off.abort();
+
+// Show the full glow while the finger is still down. A swipe must never open a dialog.
+const capture = { capture: true, signal: off.signal };
+const active = new Map();
+let pressed;
+function clearLight(b) {
+  const state = active.get(b);
+  if (state) {
+    clearTimeout(state.endRing);
+    clearTimeout(state.endLight);
+    state.ring.remove();
+    active.delete(b);
+  }
+  b.classList.remove('sb-lit', 'sb-run');
+}
+function release(e) {
+  if (!pressed || (e && e.pointerId !== pressed.id)) return;
+  pressed.button.classList.remove('sb-lit');
+  pressed = null;
+}
+document.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || !e.isPrimary) return;
+  release();
+  const b = find(e);
+  if (!b || b.matches(':disabled')) return;
+  rest(b);
+  clearLight(b);
+  pressed = { button: b, id: e.pointerId };
+  b.classList.add('sb-lit');
+}, capture);
+window.addEventListener('pointerup', release, capture);
+window.addEventListener('pointercancel', release, capture);
+window.addEventListener('blur', () => release(), { signal: off.signal });
+
+function illuminate(b) {
+  rest(b);
+  clearLight(b);
+  b.classList.add('sb-lit', 'sb-run');
+  const streak = ring(b);
+  const endRing = setTimeout(() => {
+    streak.remove();
+    b.classList.remove('sb-run');
+  }, 640);
+  const endLight = setTimeout(() => {
+    clearLight(b);
+    if (b.matches(':hover') && matchMedia('(hover:hover)').matches) glide(b);
+  }, 1900);
+  active.set(b, { ring: streak, endRing, endLight });
+}
+
+// Keep the browser's original click for external links, downloads and clipboard actions.
+let pending;
+document.addEventListener('click', e => {
+  const b = find(e);
+  if (!b || pass.delete(b) || calm) return;
+  illuminate(b);
+  const dialog = b.matches('button[data-wait]');
+  const section = b.matches('a[href^="#"]') && e.detail > 0 &&
+    !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey;
+  clearTimeout(pending);
+  if (!dialog && !section) return;
+  e.preventDefault();
+  e.stopPropagation();
+  pending = setTimeout(() => {
+    if (!b.isConnected || b.matches(':disabled')) return;
+    pass.add(b);
+    b.click();
+    pass.delete(b);
+  }, dialog ? 200 : 900);
+}, capture);
+return () => {
+  off.abort();
+  clearTimeout(pending);
+  release();
+  active.forEach((_, b) => clearLight(b));
+  soft.forEach(s => s.remove());
+  soft.clear();
+};
 }
