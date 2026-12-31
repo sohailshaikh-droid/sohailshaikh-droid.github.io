@@ -73,7 +73,25 @@ function heroObject(root) {
   const active = () => seen && !document.hidden && !dead;
   // The same file runs in the page and a short-lived worker. A blocked or
   // unsupported worker falls back to drawing the original frames locally.
-  let worker, still;
+  let worker, still, display, presenter;
+  // Hand off worker frames directly. Keep the original 2D canvas for the
+  // closed pose, high-resolution still and browsers without bitmaprenderer.
+  function removeDisplay() {
+    display?.remove();
+    display = presenter = null;
+    cv.style.visibility = "";
+  }
+  function present(image, i, composed) {
+    if (composed && presenter) {
+      try {
+        presenter.transferFromImageBitmap(image);
+        cv.style.visibility = "hidden";
+        return;
+      } catch { /* Switch to the normal canvas for the rest of the lift. */ }
+    }
+    if (display) removeDisplay();
+    paint(image, i, composed);
+  }
   const jobs = new Map();
   function stopWorker() {
     worker?.terminate();
@@ -84,7 +102,13 @@ function heroObject(root) {
   function startWorker() {
     if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap) return;
     try {
-      worker = new Worker(dir + "hero.js?v=5");
+      worker = new Worker(dir + "hero.js?v=6");
+      display = document.createElement("canvas");
+      display.width = display.height = 900;
+      display.style.background = "none";
+      display.setAttribute("aria-hidden", "true");
+      presenter = display.getContext("bitmaprenderer");
+      if (presenter) cv.after(display);
       worker.onerror = stopWorker;
       worker.onmessageerror = stopWorker;
       worker.onmessage = ({ data: { index, bitmap } }) => {
@@ -129,6 +153,7 @@ function heroObject(root) {
     return decode(frame.blob);
   }
   function release() {
+    removeDisplay();
     stopWorker();
     clearTimeout(reveal);
     cancelAnimationFrame(raf);
@@ -224,7 +249,7 @@ function heroObject(root) {
       // If the main thread was busy, display the newest ready frame.
       for (let i = Math.min(target, cursor - 1); i > shown; i--) {
         if (!frames[i].image) continue;
-        paint(frames[i].image, i, frames[i].composed);
+        present(frames[i].image, i, frames[i].composed);
         mini?.ride(i, heroLid[i] - heroLid[39] - heroTravel + heroLayerShift(i));
         while (shown < i) {
           const n = ++shown;
@@ -248,6 +273,7 @@ function heroObject(root) {
     if (!started) {
       if (!frames[0]?.image || !frames[1]?.image || !frames[2]?.image) return;
       started = true;
+      // Prepare the still only after the opening buffer is established.
       if (worker) void prepareStill();
       cv.style.backgroundImage = "none";
       cv.classList.add("hs-opening");
@@ -267,12 +293,12 @@ function heroObject(root) {
   }
   async function prepare() {
     try {
+      startWorker();
       const response = await fetch(dir + "opening.webp", { signal: off.signal });
       if (!response.ok) throw new Error("Missing hero animation");
       const bytes = await response.arrayBuffer();
       if (dead || open) return;
       unpack(bytes);
-      startWorker();
       fill();
     } catch {
       failed = true;
