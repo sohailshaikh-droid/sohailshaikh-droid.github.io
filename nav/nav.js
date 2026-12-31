@@ -12,15 +12,16 @@ const open = (li) => has.forEach((x) => { const o = x === li; x.classList.toggle
 // the active section without asking the browser to lay out the page again.
 const sections = Object.keys(MAP).map(id => document.getElementById(id)).filter(Boolean);
 const destinations = all('.nv-sheet a:not(.sb)');
-let offsets = [], currentId, dirty = true;
+let offsets = [], currentId, dirty = true, y = last, height = innerHeight;
 const read = () => {
   raf = 0;
-  const y = scrollY;
   if (dirty) {
+    y = scrollY;
+    height = innerHeight;
     offsets = sections.map(el => el.getBoundingClientRect().top + y);
     dirty = false;
   }
-  const marker = y + innerHeight * .4;
+  const marker = y + height * .4;
   let id = '';
   for (let i = sections.length - 1; i >= 0; i--) {
     if (offsets[i] <= marker) { id = sections[i].id; break; }
@@ -35,7 +36,9 @@ const read = () => {
   if (k !== here) { here = k; tops.forEach((t, n) => { t.classList.toggle('here', n === k); if (n === k) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); }); if (!links.matches(':hover')) aim(tops[k]); }
   destinations.forEach((a) => a.classList.toggle('here', a.getAttribute('href') === '#' + id));
 };
-const tick = () => { raf = raf || requestAnimationFrame(read); }; on(window, 'scroll', tick, { passive: true });
+const tick = () => { raf = raf || requestAnimationFrame(read); };
+// No layout reads in the animation callback while moving through a section.
+on(window, 'scroll', () => { y = scrollY; tick(); }, { passive: true });
 const invalidate = () => { dirty = true; tick(); };
 const sizes = new ResizeObserver(invalidate);
 for (const section of sections) sizes.observe(section, { box: 'border-box' });

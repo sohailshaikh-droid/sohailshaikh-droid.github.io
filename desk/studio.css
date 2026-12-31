@@ -1,0 +1,141 @@
+/* Shared by the main page and the embedded film player. */
+:root {
+  --studio-edge: clamp(20px, 4.5vw, 75px);
+  --studio-width: min(1152px, 100% - 2 * var(--studio-edge));
+  --studio-gap: clamp(64px, 7.2vw, 108px);
+  --studio-title: clamp(36px, 4.5vw, 60px);
+  --studio-body: clamp(17px, 1.4vw, 19px);
+  --studio-sans: "Hanken Grotesk", system-ui, sans-serif;
+  --studio-serif: "Young Serif", Georgia, serif;
+  --studio-shadow: 0 2px 4px #2430240e, 0 18px 32px -18px #2a312e47;
+  --studio-lift: 0 3px 6px #24302412, 0 26px 44px -19px #2a312e57;
+}
+
+/* A common left edge. The wall, gallery, books and player still bleed out. */
+main > :is(#work, #workflows, #comics, #hello + section) { padding-inline: 0; }
+main > :is(#work, #workflows, #comics, #hello + section) > .mx-auto,
+#numbers.nm ul, #thinking.ht .ht-in, main > #kits .wrap, #writing .rr-intro,
+#events .ev, #partners .at, #stories .cp {
+  width: var(--studio-width);
+  margin-inline: auto;
+  padding-inline: 0;
+}
+main > :is(#work, #thinking.ht, #writing, #comics, #events, #partners, #stories) {
+  padding-block: var(--studio-gap);
+}
+main > #kits .wrap { max-width: 1152px; padding-top: var(--studio-gap); }
+#workflows { padding-block: calc(var(--studio-gap) + 32px); }
+#workflows::before {
+  inset: 32px max(8px, (100% - 1280px) / 2);
+}
+#workflows > .mx-auto { position: relative; z-index: 7; }
+/* Keep the cream lettering legible where the moving light meets the dark mat. */
+#workflows .sun-window { opacity: .36; }
+#workflows .bg-card.border { box-shadow: var(--studio-shadow); }
+#writing .rr-intro { text-align: left; }
+#writing .rr-viewport { margin-top: 32px; }
+
+/* Each chapter starts with a short rule and a compact label. Hand lettering
+   remains on the actual paper, film tapes and handwritten annotations. */
+main .portfolio-label, #thinking.ht .ht-eye, #kits .wrap > .pen, #reel .wrap > .pen,
+#events .ev-label, #partners .at-label, #stories .cp-label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 0 0 16px;
+  font: 600 12px/18px var(--studio-sans) !important;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+}
+main .portfolio-label::before, #thinking .ht-eye::before, #kits .wrap > .pen::before,
+#reel .wrap > .pen::before, #events .ev-label::before, #partners .at-label::before,
+#stories .cp-label::before {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: .74;
+}
+#writing .rr-intro .portfolio-label { justify-content: flex-start; }
+#hello .portfolio-label { justify-content: center; }
+#hello .portfolio-label::before { display: none; }
+
+main > :is(#work, #workflows, #comics) > .mx-auto > h2,
+#thinking.ht header h2, #kits .wrap > h2, #writing .rr-intro h2,
+#events .ev > h2, #partners .at > h2, #stories .cp > h2,
+#reel .wrap > h2, #reel .reel-size > span {
+  margin: 0;
+  max-width: 18em;
+  font: 400 var(--studio-title)/1.065 var(--studio-serif);
+  letter-spacing: -.022em;
+  text-wrap: balance;
+}
+main > :is(#work, #workflows, #comics) > .mx-auto > h2 + p,
+#thinking.ht header .ht-lead, #kits .wrap > .intro, #writing .rr-intro > p:last-child,
+#events .ev-in, #partners .at-in, #reel .wrap > .intro, #reel .reel-size > div {
+  max-width: 650px;
+  margin: 18px 0 0;
+  font: 400 var(--studio-body)/1.55 var(--studio-sans);
+  text-wrap: pretty;
+}
+main > :is(#work, #workflows, #comics) > .mx-auto > h2 + p,
+#kits .wrap > .intro { margin-bottom: clamp(36px, 4vw, 56px); }
+#events .ev > h3, #partners .at > h3, #stories .cp-hd > h3 {
+  font: 400 clamp(27px, 2.6vw, 36px)/1.16 var(--studio-serif);
+  letter-spacing: -.018em;
+}
+#events .ev-cap {
+  font: 500 16px/1.45 var(--studio-sans);
+}
+#partners .at-c, #partners .at-pr, #events .ev-pr, #events .ev-c, #stories .cp-sh,
+#thinking .ht-card { box-shadow: var(--studio-shadow); }
+#partners .at-c:is(:hover, :focus-visible), #partners .at-pr:hover, #events .ev-pr.up,
+#events .ev-c:hover { box-shadow: var(--studio-lift); }
+#partners .at-lead h4 { font-size: clamp(32px, 3.4vw, 48px); line-height: 1.15; }
+#partners .at-c.at-md h4 { font-size: clamp(24px, 2.25vw, 31px); }
+#partners .at-wide h4 { font-size: clamp(22px, 1.8vw, 25px); }
+/* Reserve the exact same heading and player space before the iframe loads. */
+#reel .reel-size, #reel.reel .wrap {
+  --u: calc(min(1152px, 100cqw - 2 * var(--studio-edge)) / 12.3);
+  width: var(--studio-width);
+  padding-block: var(--studio-gap) 40px;
+}
+#reel .reel-size { padding-top: calc(var(--studio-gap) + 34px); }
+#reel .palm { opacity: .21; }
+#reel .ask {
+  font: 400 clamp(23px, 2.2cqw, 30px)/1.15 var(--studio-serif);
+  letter-spacing: -.015em;
+}
+#reel .reel-size, #reel.reel .wrap {
+  --studio-title: clamp(36px, 4.5cqw, 60px);
+  --studio-body: clamp(17px, 1.4cqw, 19px);
+  --studio-gap: clamp(64px, 7.2cqw, 108px);
+}
+@container (max-width: 900px) {
+  #reel .reel-size, #reel.reel .wrap {
+    --u: calc((100cqw - 20px) / 8.4);
+    width: auto;
+  }
+  #reel .reel-size > *, #reel .wrap > :is(.pen, h2, .intro) { padding-inline: var(--studio-edge); box-sizing: border-box; }
+}
+
+/* Keep interaction cues and the opening. Let resting illustrations settle. */
+#top .hs-open.on .hs-sw::before { animation-iteration-count: 1; }
+#work .ws-art img { animation: none; }
+#work .ws-mirror { opacity: .12; }
+#reel.near:not(.on) .screen::after, #reel .osd i { animation-iteration-count: 1; }
+main > :is(#numbers, #thinking, #work, #workflows, #kits, #writing, #comics) > .light {
+  opacity: .68;
+}
+/* Keep the static wall flat. Fade individual shadows rather than blending
+   a viewport-wide surface over the photographs and press clippings. */
+main > :is(#events, #stories) > .light > div:first-child { opacity: .68; }
+main > #partners > .light > div:first-child { opacity: .44; }
+main > #top > .light { opacity: .86; }
+@media (max-width: 767px) {
+  main > :is(#top, #numbers, #thinking, #work, #workflows, #kits, #writing, #comics) > .light { opacity: .44; }
+  #workflows::before { inset-inline: 6px; }
+  #hello { padding-top: 230px; }
+}

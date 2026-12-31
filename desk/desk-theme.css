@@ -2,15 +2,15 @@ main > section,
 main + footer {
   --sun-flat:
     1px 1px 1px rgb(var(--shade)/0.2),
-    calc(var(--x) * 2px) calc(var(--y) * 3px) 6px rgb(var(--shade)/0.18);
+    calc(var(--x) * 2px) calc(var(--y) * 3px) 6px rgb(var(--shade)/0.10);
   --sun-sheet:
-    1px 1px 2px rgb(var(--shade)/0.25),
-    calc(var(--x) * 7px) calc(var(--y) * 8px) 14px -2px rgb(var(--shade)/0.22),
-    calc(var(--x) * 18px) calc(var(--y) * 22px) 40px -10px rgb(var(--shade)/0.26);
+    1px 1px 2px rgb(var(--shade)/0.12),
+    calc(var(--x) * 7px) calc(var(--y) * 8px) 14px -2px rgb(var(--shade)/0.10),
+    calc(var(--x) * 18px) calc(var(--y) * 22px) 40px -10px rgb(var(--shade)/0.12);
   --sun-lifted:
     1px 1px 2px rgb(var(--shade)/0.2),
-    calc(var(--x) * 14px) calc(var(--y) * 17px) 24px -4px rgb(var(--shade)/0.24),
-    calc(var(--x) * 32px) calc(var(--y) * 36px) 60px -14px rgb(var(--shade)/0.28);
+    calc(var(--x) * 14px) calc(var(--y) * 17px) 24px -4px rgb(var(--shade)/0.14),
+    calc(var(--x) * 32px) calc(var(--y) * 36px) 60px -14px rgb(var(--shade)/0.17);
 }
 body {
   background: var(--desk);
