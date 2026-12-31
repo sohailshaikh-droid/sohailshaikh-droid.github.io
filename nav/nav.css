@@ -1,0 +1,51 @@
+@property --lit{syntax:"<color>";inherits:true;initial-value:#ffe6a8}
+/* Menu: clear at the top of the page, then a slim floating glass bar with a light under the section you are in. Scoped to .nv */
+.nv{--bar-edge:clamp(40px,9vw,150px);--t:#14201d;--lit:#ffe6a8;transition:--lit .6s;position:sticky;z-index:40;top:0;height:64px;margin-bottom:-64px;pointer-events:none;color:var(--t);font-family:"Hanken Grotesk",system-ui,sans-serif}
+.nv *{box-sizing:border-box}.nv :is(ul,p){margin:0;padding:0;list-style:none}.nv a{color:inherit;text-decoration:none}.nv button{font:inherit;color:inherit;cursor:pointer}.nv i{font-style:normal}
+.nv-bar{position:relative;pointer-events:auto;display:flex;align-items:center;justify-content:space-between;width:min(1410px,100% - var(--bar-edge));height:52px;margin:0 auto;padding:0;top:6px;border-radius:26px;transition:width .6s cubic-bezier(.3,0,.1,1),padding .6s cubic-bezier(.3,0,.1,1),transform .45s cubic-bezier(.3,0,.1,1),color .3s}
+.nv-bar:before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;opacity:0;transition:opacity .4s;background:radial-gradient(46% 120% at 92% -20%,rgba(225,245,238,.3),transparent),linear-gradient(rgba(255,255,255,.09),transparent 40%),linear-gradient(rgba(22,35,31,.88),rgba(8,15,13,.93));-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);box-shadow:inset 0 1.2px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.12),-6px 14px 28px -12px rgba(15,30,26,.65)}
+.nv-logo{display:flex;align-items:center;gap:10px;font:400 18px/1 "Young Serif",serif;white-space:nowrap}.nv-logo img{width:36px;height:36px;transition:filter .3s,width .4s,height .4s}
+.nv-links{position:relative}.nv-links ul{display:flex;align-items:center;gap:2px}.nv-links li{position:relative}
+.nv-links :is(li>a,li>button){position:relative;z-index:1;display:flex;align-items:center;gap:6px;height:44px;padding:0 13px;border:0;border-radius:14px;background:none;font-size:15.5px;font-weight:600;line-height:1;white-space:nowrap;transition:color .25s,text-shadow .25s}
+.nv-chev{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:transform .3s}[aria-expanded=true]>.nv-chev{transform:rotate(180deg)}
+.nv :is(a,button):focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:14px}
+/* the floating bar */
+.nv.go .nv-bar{--t:#efe8d8;width:min(890px,100% - 32px);padding:0 5px 0 15px;transform:translateY(6px);color:var(--t)}.nv.go .nv-bar:before{opacity:1}.nv.go .nv-logo img{width:30px;height:30px;filter:invert(1) brightness(1.6)}.nv.go .nv-links :is(li>a,li>button){color:rgba(239,232,216,.78)}.nv.go .nv-links :is(li>a,li>button):is(:hover,[aria-expanded=true]){color:#fff}
+.nv:not(.go) .nv-links :is(li>a,li>button):hover{color:#7d150c}
+/* the light: it slides to the section you are in, or to the link under the mouse */
+.nv-lamp{position:absolute;left:0;bottom:-4px;width:40px;height:44px;opacity:0;pointer-events:none;transition:transform .55s cubic-bezier(.35,0,.15,1.08),width .55s cubic-bezier(.35,0,.15,1),opacity .35s;background:radial-gradient(52% 78% at 50% 100%,color-mix(in srgb,var(--lit) 48%,transparent),color-mix(in srgb,var(--lit) 12%,transparent) 60%,transparent)}
+.nv-lamp:after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:3px;border-radius:2px;background:color-mix(in srgb,var(--lit) 72%,#fff);box-shadow:0 0 5px 1px var(--lit),0 0 14px 3px color-mix(in srgb,var(--lit) 75%,transparent)}
+.nv.go .nv-lamp.on{opacity:1}.nv.go .nv-links .here{color:color-mix(in srgb,var(--lit) 45%,#fff)!important}
+/* neon on the words: faint at rest, brighter under the mouse, brightest where you are. Warm white at rest, its own colour when lit */
+.nv-links li:nth-child(1){--w:#bfe3b4}.nv-links li:nth-child(2){--w:#f0f29a}.nv-links li:nth-child(3){--w:#6fdcae}.nv-links li:nth-child(4){--w:#ffc94d}.nv-links li:nth-child(5){--w:#ff9a80}
+.nv.go .nv-links :is(li>a,li>button){color:#ece5d5;text-shadow:0 0 9px rgba(255,236,190,.3)}
+.nv.go .nv-links :is(li>a,li>button):is(:hover,:focus-visible,[aria-expanded=true]){color:color-mix(in srgb,var(--w) 35%,#fff);text-shadow:0 0 5px color-mix(in srgb,var(--w) 55%,transparent),0 0 15px color-mix(in srgb,var(--w) 65%,transparent)}
+.nv.go .nv-links :is(li>a,li>button).here{color:color-mix(in srgb,var(--w) 40%,#fff)!important;text-shadow:0 0 4px color-mix(in srgb,var(--w) 70%,transparent),0 0 12px color-mix(in srgb,var(--w) 80%,transparent),0 0 26px color-mix(in srgb,var(--w) 55%,transparent)}
+.nv-logo span{transition:text-shadow .4s}.nv.go .nv-logo span{text-shadow:0 0 11px rgba(255,236,190,.34)}
+/* the day: each section has its own hour, morning to night */
+.nv[data-hour="0"]{--lit:#bfe3b4}.nv[data-hour="1"]{--lit:#f0f29a}.nv[data-hour="2"]{--lit:#6fdcae}.nv[data-hour="3"]{--lit:#ffc94d}.nv[data-hour="4"]{--lit:#ff9a80}
+.nv .c1{--c:#cbdbc6}.nv .c2{--c:#e3e8bd}.nv .c3{--c:#2c5a4d;--i:#f6f3e4}.nv .c4{--c:#f2cf77}.nv .c5{--c:#ee9a85}.nv .c6{--c:#33366f;--i:#fbf6ea}
+/* night: when you reach Let's talk, the button lights up. The light runs round its border twice, then stays */
+@property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}
+.nv .nv-talk:after{content:"";position:absolute;inset:-1px;border-radius:20px;padding:2px;opacity:0;pointer-events:none;background:conic-gradient(from var(--turn),transparent 55%,#a78bff 82%,#fff 97%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.nv.night .nv-talk:after{animation:nv-run 3.6s linear both}@keyframes nv-run{0%{--turn:0deg;opacity:0}6%,88%{opacity:1}to{--turn:720deg;opacity:0}}
+.nv.night .nv-talk:not(.sb-lit):not(#a#b#c){color:#3a2a86;text-shadow:0 0 11px rgba(150,120,255,.75);transition:color .5s,text-shadow .5s}
+.nv.night .nv-talk:not(.sb-lit):not(#a#b#c):before{border-color:#c3b1ff;box-shadow:0 0 6px 1px rgba(200,184,255,.9),0 0 20px 4px rgba(155,125,255,.7),inset 0 0 8px 1px rgba(175,150,255,.6);transition:border-color .5s,box-shadow .5s}
+/* small list under Library and Proof */
+.nv-pop{position:absolute;top:calc(100% + 10px);left:0;display:flex;flex-direction:column;width:max-content;min-width:206px;padding:8px;border-radius:20px;overflow:hidden;color:#14201d;visibility:hidden;opacity:0;transform:translateY(-8px);transition:opacity .18s,transform .25s cubic-bezier(.2,1,.4,1),visibility 0s .18s;background:radial-gradient(90% 80% at 100% 0,rgba(255,250,215,.75),transparent 70%),var(--c);box-shadow:inset 0 1.2px 0 rgba(255,255,255,.8),inset 0 0 0 1px rgba(255,255,255,.3),-8px 20px 32px -14px rgba(15,30,26,.65)}
+.nv-has:after{content:"";position:absolute;top:100%;left:0;width:100%;height:12px;visibility:hidden}.nv-has.open:after{visibility:visible}
+.nv-has.open .nv-pop{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+.nv-pop a{position:relative;z-index:1;display:flex;align-items:center;gap:12px;min-height:54px;padding:0 18px 0 8px;border-radius:14px;white-space:nowrap;font-size:16px;font-weight:600;transition:background .15s}.nv-pop a:is(:hover,:focus-visible){background:rgba(255,255,255,.5)}
+.nv-pop img{width:46px;height:46px;flex:none;filter:drop-shadow(-3px 4px 3px rgba(60,35,10,.32));transition:transform .35s cubic-bezier(.3,1.7,.5,1)}.nv-pop a:is(:hover,:focus-visible) img{transform:translateY(-2px) scale(1.14) rotate(-5deg)}
+.nv-menu,.nv-sheet{display:none}.nv-talk{transition:opacity .2s}
+/* phone and small tablet */
+@media (max-width:900px){.nv{--bar-edge:32px}.nv-links{display:none}.nv-bar{gap:8px}.nv-logo{margin-right:auto}.nv-menu{position:relative;display:block;width:44px;height:44px;border:0;background:none}.nv-menu i{position:absolute;left:12px;width:20px;height:2px;border-radius:2px;background:currentColor;transition:transform .3s,top .3s}.nv-menu i:first-child{top:18px}.nv-menu i+i{top:25px}.nv.menu .nv-talk{opacity:0!important;visibility:hidden}.nv.menu .nv-menu i{top:21px;transform:rotate(45deg)}.nv.menu .nv-menu i+i{transform:rotate(-45deg)}
+.nv.go .nv-bar{width:calc(100% - 20px);padding:0 4px 0 12px}.nv.away:not(.menu) .nv-bar{transform:translateY(-84px)}
+.nv-sheet:not([hidden]){position:absolute;z-index:-1;top:0;left:0;right:0;height:100dvh;pointer-events:auto;display:block;padding:76px 10px 10px;overflow:auto;overscroll-behavior:contain;background:rgba(10,18,15,.45);animation:nv-in .2s}@keyframes nv-in{from{opacity:0}}
+.nv-sheet>div{border-radius:24px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.35),-8px 24px 40px -14px rgba(10,20,16,.7);animation:nv-drop .3s cubic-bezier(.2,1,.4,1)}@keyframes nv-drop{from{transform:translateY(-14px)}}
+.nv-sheet :is(.nv-row,details){background:radial-gradient(60% 120% at 100% 0,rgba(255,250,215,.45),transparent 70%),var(--c);color:var(--i,#14201d)}.nv-sheet :is(.c3,.c6){background:var(--c)}.nv-sheet details .nv-row{background:none}
+.nv-row{position:relative;display:flex;align-items:center;gap:9px;height:62px;padding:0 20px;font:400 21px/1 "Young Serif",serif;list-style:none;cursor:pointer}.nv-row::-webkit-details-marker{display:none}.nv-row img{position:absolute;right:16px;top:50%;translate:0 -50%;width:auto;height:46px}.nv-sheet :is(.c4,.c5) img{height:52px;filter:drop-shadow(-3px 4px 3px rgba(60,35,10,.32))}.nv-row img{transition:opacity .2s}details[open]>.nv-row img{opacity:0}details[open] .nv-chev{transform:rotate(180deg)}
+.nv-sheet details p{display:grid;padding:0 12px 10px}.nv-sheet details p a{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 9px;font-size:17px;font-weight:600}.nv-sheet details p img{width:42px;height:42px}.nv-sheet details p a+a{border-top:1px solid rgba(20,32,29,.16)}.nv-sheet .here{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+html.nv-lock{overflow:hidden}}
+@media (max-width:360px){.nv-logo span{display:none}}
+@media (prefers-reduced-motion:reduce){.nv,.nv *,.nv *:before,.nv *:after{transition:none!important;animation:none!important}}

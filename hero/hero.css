@@ -20,5 +20,3 @@
 #top .hs-say{position:absolute;left:27%;top:92.5%;width:64%;text-align:center;pointer-events:none}#top .hs-say p{position:absolute;inset:0 0 auto;font-size:clamp(16px,1.15vw,19px);line-height:1.35;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .4s}#top .hs-say p.on{opacity:1;transform:none}#top .hs-say strong{margin-right:9px;font:400 1.12em/1 "Young Serif",serif}
 @media (max-width:1060px){#top .hs-main{display:block;min-height:0;padding:34px 0 20px}#top .hs-copy{width:auto}#top.hs h1{font-size:min(76px,9.7vw)}#top .hs-in{font-size:17px}#top .hs-btns{gap:12px}#top .hs-stage{position:relative;right:auto;top:auto;left:50%;width:min(150%,860px);margin:-20px 0 -40px;transform:none;translate:-58% 0}}
 @media (max-width:480px){#top .hs-say p{font-size:15.5px}}
-/* Menu: same left and right edges as the hero */
-.site-header>div{width:min(1410px,100%);max-width:none}@media (min-width:640px){.site-header>div{width:min(1410px,100% + 4rem - clamp(40px,9vw,150px))}}
