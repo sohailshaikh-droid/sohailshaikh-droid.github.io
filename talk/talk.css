@@ -1,0 +1,27 @@
+/* Let's talk: the hero's box waits next to the words. Click it, or copy the email, and it gets packed. */
+main>#hello.lt{position:relative;overflow:hidden;overflow:clip}
+.lt>div:first-child{position:relative;z-index:2;pointer-events:none}.lt>div:first-child>*{pointer-events:auto}
+.lt-box{position:relative;z-index:1;aspect-ratio:1}
+.lt-box>:is(img,canvas){position:absolute;inset:0;width:100%;height:100%;max-width:none;filter:brightness(.92) contrast(1.04);opacity:0;-webkit-mask:linear-gradient(90deg,transparent,#000 14%),linear-gradient(#000 82%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 14%),linear-gradient(#000 82%,transparent);mask-composite:intersect}
+.lt-box .lt-0,.lt.run .lt-box canvas,.lt.done .lt-box .lt-1{opacity:1}.lt:is(.run,.done) .lt-box .lt-0{opacity:0}
+/* the part you can click is the box itself, not the empty space around it */
+.lt-hit{position:absolute;z-index:2;inset:19% 4% 17% 13%;padding:0;border:0;border-radius:40px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.lt-hit:focus-visible{outline:2px solid #fbf6ea;outline-offset:2px}
+.lt-box>:is(img,canvas){transition:translate .45s cubic-bezier(.2,1.5,.4,1)}@media (hover:hover){.lt-box:has(.lt-hit:hover)>:is(img,canvas){translate:0 -7px}}
+/* the handwritten note */
+.lt-note{position:absolute;z-index:1;left:4%;top:21%;display:grid;color:#ffe3a6;font:400 clamp(27px,2.3vw,34px)/1 "Nanum Pen Script",cursive;white-space:nowrap;rotate:-5deg;pointer-events:none;transition:opacity .3s}.lt-note i{grid-area:1/1;font-style:normal}.lt-note i+i,.lt.done .lt-note i:first-child{opacity:0}.lt.done .lt-note i+i{opacity:1}.lt.run:not(.dip) .lt-note{opacity:0}
+.lt-note svg{width:62px;margin:6px 0 0 74px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* laptop: words on the left, box on the right under the owl */
+@media (min-width:1000px){
+main>#hello.lt{min-height:880px;padding:19.5rem max(clamp(20px,5vw,60px),50% - 645px) 7rem;background:url(/desk/images/grain.webp) 0 0/700px auto,radial-gradient(ellipse 38rem 25rem at 72% 66%,#ffd27a5e,#e79a3c26 48%,transparent 74%),linear-gradient(#a695cd,#5b5796 13%,#222b52 34%,#121a30)}
+.lt>div:first-child{width:100%;max-width:none;text-align:left}
+.lt>div:first-child>*{max-width:min(600px,47%);margin-left:0!important;margin-right:0!important;justify-content:flex-start!important}.lt>div:first-child>h2{font-size:clamp(3rem,4.6vw,4.1rem);line-height:1.04}
+.lt-box{position:absolute;top:215px;left:calc(50% - 40px);width:clamp(560px,50vw,700px)}}
+@media (max-width:999px){main>#hello.lt{padding-bottom:0}.lt-box{width:min(112%,560px);margin:-14px auto 0}.lt-note{left:4%;top:8.5%}.lt-note svg{width:48px;margin:2px 0 0 62px}}
+@media (prefers-reduced-motion:reduce){.lt-box *{transition:none!important}}
+/* the slim last line of the page */
+.pf,.pf *{box-sizing:border-box}.pf{background:#0d1328;color:#d3d8ea;font-family:"Hanken Grotesk",system-ui,sans-serif}.pf p{margin:0}
+.pf-row{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:14px 28px;width:min(1290px,100% - 2*clamp(20px,5vw,60px));margin:auto;padding:16px 0 22px;font-size:16px;font-weight:600;line-height:1.4;color:#d3d8ea}
+.pf-row a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;transition:color .2s,text-shadow .2s}.pf-row nav{display:flex;gap:30px}.pf-row a:is(:hover,:focus-visible){color:#fff;text-shadow:0 0 12px rgba(255,236,190,.6)}
+.pf-row .pf-up{gap:10px;color:#ffd98a}.pf-up svg{width:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.pf-row .pf-up:hover{color:#ffe7b3}
+.pf a:focus-visible{outline:2px solid #fbf6ea;outline-offset:4px;border-radius:6px}
+@media (max-width:900px){.pf-row{flex-wrap:wrap}.pf-row nav{order:-1;width:100%;gap:clamp(18px,7vw,30px)}}
