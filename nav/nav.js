@@ -8,11 +8,39 @@ let here = -1, last = scrollY, raf = 0, shut = 0;
 const aim = (el) => { lamp.classList.toggle('on', !!el); if (!el) return; nv.dataset.hour = tops.indexOf(el); const a = el.getBoundingClientRect(), b = links.getBoundingClientRect(); lamp.style.width = a.width + 'px'; lamp.style.transform = `translateX(${a.left - b.left}px)`; };
 const dress = (o) => { nv.classList.toggle('go', o); talk.classList.toggle('sb-light', o); talk.classList.toggle('sb-night', o); }; // on the dark bar the button turns light
 const open = (li) => has.forEach((x) => { const o = x === li; x.classList.toggle('open', o); x.firstElementChild.setAttribute('aria-expanded', o); });
-const read = () => { raf = 0; const y = scrollY; dress(y > 40 || !sheet.hidden); if (Math.abs(y - last) > 6) { nv.classList.toggle('away', y > last && y > 300); last = y; }
-let k = -1, id = ''; for (const s in MAP) { const el = document.getElementById(s); if (el && el.getBoundingClientRect().top <= innerHeight * .4) { k = MAP[s]; id = s; } }
-nv.classList.toggle('night', id === 'hello'); if (k !== here) { here = k; tops.forEach((t, n) => { t.classList.toggle('here', n === k); if (n === k) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); }); if (!links.matches(':hover')) aim(tops[k]); }
-all('.nv-sheet a:not(.sb)').forEach((a) => a.classList.toggle('here', a.getAttribute('href') === '#' + id)); };
-const tick = () => { raf = raf || requestAnimationFrame(read); }; on(window, 'scroll', tick, { passive: true }); on(window, 'resize', () => { here = -2; tick(); });
+// Store document positions, not viewport positions. Scroll can now look up
+// the active section without asking the browser to lay out the page again.
+const sections = Object.keys(MAP).map(id => document.getElementById(id)).filter(Boolean);
+const destinations = all('.nv-sheet a:not(.sb)');
+let offsets = [], currentId, dirty = true;
+const read = () => {
+  raf = 0;
+  const y = scrollY;
+  if (dirty) {
+    offsets = sections.map(el => el.getBoundingClientRect().top + y);
+    dirty = false;
+  }
+  const marker = y + innerHeight * .4;
+  let id = '';
+  for (let i = sections.length - 1; i >= 0; i--) {
+    if (offsets[i] <= marker) { id = sections[i].id; break; }
+  }
+  const k = MAP[id] ?? -1;
+  const glass = y > 40 || !sheet.hidden;
+  if (glass !== nv.classList.contains('go')) dress(glass);
+  if (Math.abs(y - last) > 6) { nv.classList.toggle('away', y > last && y > 300); last = y; }
+  if (id === currentId && k === here) return;
+  currentId = id;
+  nv.classList.toggle('night', id === 'hello');
+  if (k !== here) { here = k; tops.forEach((t, n) => { t.classList.toggle('here', n === k); if (n === k) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); }); if (!links.matches(':hover')) aim(tops[k]); }
+  destinations.forEach((a) => a.classList.toggle('here', a.getAttribute('href') === '#' + id));
+};
+const tick = () => { raf = raf || requestAnimationFrame(read); }; on(window, 'scroll', tick, { passive: true });
+const invalidate = () => { dirty = true; tick(); };
+const sizes = new ResizeObserver(invalidate);
+for (const section of sections) sizes.observe(section, { box: 'border-box' });
+sizes.observe(document.body);
+on(window, 'resize', () => { here = -2; invalidate(); });
 q('.nv-bar').addEventListener('transitionend', (e) => { if (e.target === e.currentTarget && e.propertyName === 'width' && !links.matches(':hover')) aim(tops[here]); }, { signal: off.signal });
 tops.forEach((t) => on(t, 'pointerenter', (e) => { if (e.pointerType === 'mouse') aim(t); })); on(links, 'pointerleave', () => aim(tops[here]));
 has.forEach((li) => { const b = li.firstElementChild; on(li, 'pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(shut); open(li); } }); on(li, 'pointerleave', (e) => { if (e.pointerType === 'mouse') shut = setTimeout(() => open(null), 180); });
@@ -21,5 +49,5 @@ const sheetTo = (o) => { sheet.hidden = !o; nv.classList.toggle('menu', o); dres
 on(menu, 'click', () => sheetTo(sheet.hidden)); on(sheet, 'click', (e) => { const a = e.target.closest('a'); if (a || e.target === sheet) sheetTo(false); }); all('.nv-pop a').forEach((a) => on(a, 'click', () => { open(null); a.blur(); }));
 on(document, 'keydown', (e) => { if (e.key !== 'Escape') return; const li = has.find((x) => x.classList.contains('open')); if (li) { open(null); li.firstElementChild.focus(); } else if (!sheet.hidden) { sheetTo(false); menu.focus(); } }); on(document, 'pointerdown', (e) => { if (!nv.contains(e.target)) open(null); });
 const wide = matchMedia('(min-width:901px)'); on(wide, 'change', () => { if (wide.matches) sheetTo(false); });
-read(); return () => { off.abort(); cancelAnimationFrame(raf); clearTimeout(shut); root.classList.remove('nv-lock'); };
+read(); return () => { off.abort(); sizes.disconnect(); cancelAnimationFrame(raf); clearTimeout(shut); root.classList.remove('nv-lock'); };
 }

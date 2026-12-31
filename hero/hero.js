@@ -81,7 +81,7 @@ function heroObject(root) {
   function startWorker() {
     if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap) return;
     try {
-      worker = new Worker(dir + "hero.js?v=3");
+      worker = new Worker(dir + "hero.js?v=4");
       worker.onerror = stopWorker;
       worker.onmessageerror = stopWorker;
       worker.onmessage = ({ data: { index, bitmap } }) => {
@@ -358,12 +358,17 @@ function heroRenderer(cv) {
   function paint(image, index, composed = false) {
     const size = image.naturalWidth || image.width;
     if (cv.width !== size) cv.width = cv.height = size;
-    ctx.setTransform(size / 900, 0, 0, size / 900, 0, 0);
-    ctx.clearRect(0, 0, 900, 900);
     if (composed) {
-      ctx.drawImage(image, 0, 0, 900, 900);
+      // Each worker bitmap covers the complete canvas. Replace its pixels,
+      // including transparency, in one native-size draw without a prior clear.
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = "copy";
+      ctx.drawImage(image, 0, 0);
+      ctx.globalCompositeOperation = "source-over";
       return;
     }
+    ctx.setTransform(size / 900, 0, 0, size / 900, 0, 0);
+    ctx.clearRect(0, 0, 900, 900);
     const lift = layerShift(index);
     if (lift) {
       const offset = buyerY[index - 18] || 0;
