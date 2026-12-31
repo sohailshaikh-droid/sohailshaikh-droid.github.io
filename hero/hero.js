@@ -68,11 +68,45 @@ function heroObject(root) {
   const buyerY = [94, 80, 67, 54, 41, 30, 20, 12, 6, 3, 1]; // frames 18–28
   const travel = 30;
   const percent = n => (n / 9).toFixed(3) + "%";
+  // The four engravings are part of each frame. Slide a narrow view of the
+  // same render along each sloped face. Coordinates are in the 900px opening,
+  // including the movement of the lid, lens and board before they settle.
+  const lid = [604,604,603,603,601,598,595,591,586,581,575,569,562,554,544,533,520,507,493,479,465,451,436,422,408,394,382,371,361,353,345,338,331,325,319,315,312,311,310,310];
+  const lens = [645,645,644,643,641,639,636,632,627,622,616,610,603,596,586,575,563,550,536,522,509,495,483,472,463,455,449,445,442];
+  const board = [669,669,668,667,666,663,660,656,651,646,641,636,631,626,621,618,615,613,612];
+  const faceCentre = 416;
+  const layerShift = index => index < 18 ? 0 : Math.round(travel * (1 - (buyerY[index - 18] || 0) / 104));
+  const names = Array.from({ length: 4 }, () => {
+    const view = document.createElement("span");
+    view.className = "hs-engraving";
+    view.setAttribute("aria-hidden", "true");
+    return view;
+  });
+  function centreNames(src, index) {
+    const lift = layerShift(index);
+    let slot = 0;
+    function align(x, y, slope, halfWidth, halfHeight, shift = 0) {
+      const view = names[slot++];
+      view.style.backgroundImage = 'url("' + src + '")';
+      const point = (dx, dy) => percent(x + dx) + " " + percent(y + dx * slope + dy);
+      view.style.clipPath = "polygon(" + [
+        point(-halfWidth, -halfHeight), point(halfWidth, -halfHeight),
+        point(halfWidth, halfHeight), point(-halfWidth, halfHeight),
+      ].join(",") + ")";
+      const dx = faceCentre - x;
+      view.style.transform = "translate(" + percent(dx) + "," + percent(dx * slope + shift) + ")";
+    }
+    const rise = (604 - lid[index]) / 294;
+    align(430 - 2 * rise, lid[index], .365 - .105 * rise, 66, 16, lift);
+    const lensY = lens[index] ?? 441, lensRise = (645 - lensY) / 204;
+    align(430 - 2 * lensRise, lensY, .36 - .065 * lensRise, 43, 10.5, lift);
+    align(430, board[index] ?? 611, .348, 47, 10);
+    align(431, 727, .37, 58, 17);
+  }
   function positionLayers(base, index) {
     if (index < 18) return null;
     const offset = buyerY[index - 18] || 0;
-    const progress = 1 - offset / 104;
-    const shift = Math.round(travel * progress);
+    const shift = layerShift(index);
     const seam = edge.map(([x, y]) => {
       // The camera's perspective makes the nearer corner move slightly more.
       const dy = offset * (1 + (x - 430) * 0.00016);
@@ -89,6 +123,8 @@ function heroObject(root) {
   const upper = positionLayers(last, 39);
   upper.className = "hs-final";
   last.after(upper);
+  upper.after(...names);
+  if (!calm) centreNames(dir + "frames/00.webp", 0);
   for (const element of [...lights, ...zones]) {
     if (+element.dataset.n > 2) element.style.marginTop = percent(travel);
   }
@@ -113,6 +149,7 @@ function heroObject(root) {
   function done() {
     if (dead || open) return;
     open = true;
+    centreNames(last.src, 39);
     upper.style.opacity = last.style.opacity = 1;
     cv.style.opacity = 0;
     release();
@@ -123,6 +160,7 @@ function heroObject(root) {
     off.abort();
     eye.disconnect();
     release();
+    names.forEach(view => view.remove());
     upper.remove();
     last.style.clipPath = "";
   }
@@ -182,6 +220,7 @@ function heroObject(root) {
         for (let n = i; n <= i + 3; n++) queueFrame(n);
         if (frames[i].ready) {
           animation.replaceChildren(...frames[i].images);
+          centreNames(frames[i].src, i);
           for (let n = Math.max(0, shown); n < i; n++) {
             if (frames[n].src) URL.revokeObjectURL(frames[n].src);
             frames[n] = {};
