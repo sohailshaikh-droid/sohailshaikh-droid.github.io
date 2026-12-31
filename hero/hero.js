@@ -1,6 +1,7 @@
 // Hero object: the box opens once, then a blue light catches each layer. Hover or tap a layer for its line.
 // heroObject(section) returns a function that stops it (use it as the cleanup in React's useEffect).
 const heroTravel = 30;
+const heroLid = [604,604,603,603,601,598,595,591,586,581,575,569,562,554,544,533,520,507,493,479,465,451,436,422,408,394,382,371,361,353,345,338,331,325,319,315,312,311,310,310];
 function heroObject(root) {
   const dir = root.dataset.hero || "/hero/",
     q = (s) => root.querySelector(s),
@@ -59,6 +60,8 @@ function heroObject(root) {
     if (open && held && e.pointerType !== "mouse" && !stage.contains(e.target)) drop();
   });
   const paint = heroRenderer(cv);
+  const mini = !calm && typeof miniSohail === "function" ? miniSohail(stage) : null;
+  mini?.ride(0, heroLid[0] - heroLid[39] - heroTravel);
   for (const element of [...lights, ...zones]) {
     if (+element.dataset.n > 2) element.style.marginTop = (heroTravel / 9).toFixed(3) + "%";
   }
@@ -81,7 +84,7 @@ function heroObject(root) {
   function startWorker() {
     if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap) return;
     try {
-      worker = new Worker(dir + "hero.js?v=4");
+      worker = new Worker(dir + "hero.js?v=5");
       worker.onerror = stopWorker;
       worker.onmessageerror = stopWorker;
       worker.onmessage = ({ data: { index, bitmap } }) => {
@@ -147,6 +150,7 @@ function heroObject(root) {
     if (dead || open) return;
     running = false;
     open = true;
+    mini?.settle(active());
     release();
     cv.style.backgroundImage = "none";
     if (paint && last.naturalWidth) paint(still || last, 39, !!still);
@@ -157,6 +161,7 @@ function heroObject(root) {
   }
   function stop() {
     dead = true;
+    mini?.stop();
     still?.close();
     off.abort();
     eye.disconnect();
@@ -220,6 +225,7 @@ function heroObject(root) {
       for (let i = Math.min(target, cursor - 1); i > shown; i--) {
         if (!frames[i].image) continue;
         paint(frames[i].image, i, frames[i].composed);
+        mini?.ride(i, heroLid[i] - heroLid[39] - heroTravel + heroLayerShift(i));
         while (shown < i) {
           const n = ++shown;
           frames[n].image?.close?.();
@@ -275,6 +281,7 @@ function heroObject(root) {
   }
   function visibility() {
     if (dead || calm) return;
+    mini?.visible(active());
     if (!active()) {
       clearTimeout(timer);
       if (running) {
@@ -332,6 +339,10 @@ function heroObject(root) {
   return stop;
 }
 
+// Buyer offsets for frames 18–28.
+const buyerY = [94, 80, 67, 54, 41, 30, 20, 12, 6, 3, 1];
+const heroLayerShift = index => index < 18 ? 0 : Math.round(heroTravel * (1 - (buyerY[index - 18] || 0) / 104));
+
 function heroRenderer(cv) {
   // The original frames contain the entire device. Position two views of the
   // same frame along Buyer's lower edge, keeping Product and Market anchored.
@@ -341,16 +352,16 @@ function heroRenderer(cv) {
     [530, 481], [553, 486], [576, 488], [600, 488], [622, 485],
     [642, 480], [658, 472], [710, 428], [790, 363], [900, 363],
   ];
-  const buyerY = [94, 80, 67, 54, 41, 30, 20, 12, 6, 3, 1]; // frames 18–28
+
 
   // The four engravings are part of each frame. Slide a narrow view of the
   // same render along each sloped face. Coordinates are in the 900px opening,
   // including the movement of the lid, lens and board before they settle.
-  const lid = [604,604,603,603,601,598,595,591,586,581,575,569,562,554,544,533,520,507,493,479,465,451,436,422,408,394,382,371,361,353,345,338,331,325,319,315,312,311,310,310];
+  const lid = heroLid;
   const lens = [645,645,644,643,641,639,636,632,627,622,616,610,603,596,586,575,563,550,536,522,509,495,483,472,463,455,449,445,442];
   const board = [669,669,668,667,666,663,660,656,651,646,641,636,631,626,621,618,615,613,612];
   const faceCentre = 416;
-  const layerShift = index => index < 18 ? 0 : Math.round(heroTravel * (1 - (buyerY[index - 18] || 0) / 104));
+
   // Composite only when a new frame arrives. All coordinates are in the
   // original 900-unit artboard, even for the full-resolution 1600px still.
   const ctx = cv.getContext("2d");
@@ -369,7 +380,7 @@ function heroRenderer(cv) {
     }
     ctx.setTransform(size / 900, 0, 0, size / 900, 0, 0);
     ctx.clearRect(0, 0, 900, 900);
-    const lift = layerShift(index);
+    const lift = heroLayerShift(index);
     if (lift) {
       const offset = buyerY[index - 18] || 0;
       for (const bottom of [true, false]) {
