@@ -12,7 +12,7 @@ function miniSohail(stage) {
   if (!c) return;
   stage.append(canvas);
   const sheet = new Image();
-  sheet.src = "/hero/mini.webp";
+  sheet.src = "/hero/mini.webp?v=2";
   let loaded = false, current = 0, previous = -1;
   sheet.decode().then(() => {
     if (!canvas.isConnected) return;
@@ -22,12 +22,12 @@ function miniSohail(stage) {
 
   function draw(ms) {
     current = ms;
-    const n = Math.min(239, Math.floor(ms * .030));
+    const n = Math.min(287, Math.floor(ms * .030));
     if (!loaded || n === previous) return;
     previous = n;
     c.clearRect(0,0,frameWidth,frameHeight);
     // Contact with the top face fades as the character loses his seat.
-    const contact = Math.min(1, Math.max(0, (1590-ms)/290, (ms-4880)/820));
+    const contact = Math.min(1, Math.max(0, (1590-ms)/290, (ms-5500)/900));
     c.save();
     c.translate(96,122);
     c.rotate(-.63);
@@ -40,15 +40,17 @@ function miniSohail(stage) {
     c.fillRect(-65,-55,112,110);
     c.restore();
     // The two hands stay on the lip throughout the pull-up.
-    if (ms>1540 && ms<5290) {
-      for (const [x,y,from,to] of [[122,102,1540,4520],[60,146,1740,5290]]) {
+    if (ms>1540 && ms<6100) {
+      for (const [x,y,from,to] of [[134,97,1550,5050],[64,144,2090,4890],[80,115,5280,5670],[150,88,5270,6090]]) {
         if (ms < from || ms > to) continue;
+        c.globalAlpha = Math.min(1,(ms-from)/85,(to-ms)/110);
         c.beginPath();
         c.ellipse(x-3,y+3,9,4,-.63,0,Math.PI*2);
         c.fillStyle = "rgba(67,38,26,.27)";
         c.fill();
       }
     }
+    c.globalAlpha = 1;
     // Soft cast shadow on the lid only. The legs pass beyond the bevel.
     const paint = () => c.drawImage(sheet, n%12*144, Math.floor(n/12)*264,
       144,264, 0,0,frameWidth,frameHeight);
@@ -57,8 +59,8 @@ function miniSohail(stage) {
     c.moveTo(0,62); c.lineTo(192,-75); c.lineTo(192,145); c.lineTo(0,283);
     c.closePath(); c.clip();
     c.shadowColor = "rgba(48,27,14,.39)";
-    c.shadowBlur = 10;
-    c.shadowOffsetX = -10;
+    c.shadowBlur = 7 + 4*(1-contact);
+    c.shadowOffsetX = -6 - 4*(1-contact);
     c.shadowOffsetY = 6;
     paint();
     c.restore();
@@ -79,10 +81,10 @@ function miniSohail(stage) {
   function tick() {
     if (!enabled) return;
     const t=performance.now()-start;
-    if (t>=16000) {run(0);return;}
+    if (t>=24000) {run(0);return;}
     draw(t);
-    if (t<8000) frame=requestAnimationFrame(tick);
-    else wait=setTimeout(tick,16000-t);
+    if (t<9600) frame=requestAnimationFrame(tick);
+    else wait=setTimeout(tick,24000-t);
   }
   function run(offset) {
     cancel();
