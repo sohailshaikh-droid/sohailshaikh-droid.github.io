@@ -4,6 +4,7 @@
 #numbers.nm ul{position:relative;z-index:7;display:grid;grid-template-columns:1.09fr 1.09fr .91fr .91fr;gap:32px;width:min(1152px,100% - 48px);margin:0 auto!important;padding:0;list-style:none}
 #numbers.nm li{position:relative;display:block;padding-top:clamp(142px,13vw,184px)}
 #numbers.nm img{position:absolute;left:clamp(-58px,-4vw,-44px);top:clamp(-62px,-4.3vw,-46px);width:clamp(230px,20.8vw,300px);max-width:none;height:auto}
+#numbers.nm img[src$="/orvera.webp"]{transform-origin:49% 50%;scale:1.24}
 #numbers.nm li>b{display:block;font:400 clamp(52px,5.3vw,76px)/1 "Young Serif",serif;letter-spacing:-.035em;white-space:nowrap}#numbers.nm li>b,#numbers.nm li>span{font-variant-numeric:lining-nums}
 #numbers.nm li>span{display:block;max-width:13em;margin-top:12px;text-wrap:balance}#numbers.nm strong{display:inline-block;margin-top:5px;font-weight:600}
 @media (max-width:900px){#numbers.nm ul{grid-template-columns:1fr 1fr;gap:38px 18px;width:min(620px,100% - 40px)}#numbers.nm li{padding-top:126px;font-size:16px}#numbers.nm img{left:-38px;top:-34px;width:200px}#numbers.nm li>b{font-size:clamp(37px,11.6vw,64px)}#numbers.nm li>span{margin-top:9px}}
