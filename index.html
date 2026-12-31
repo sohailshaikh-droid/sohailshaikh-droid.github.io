@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="image" href="/opening/listening.webp" fetchPriority="high"/><link rel="preload" as="image" href="/ss.svg"/><link rel="stylesheet" href="/assets/styles-5zmUM7GL.css" data-precedence="default"/><link rel="stylesheet" href="/desk/desk-theme.css" data-precedence="default"/><link rel="stylesheet" href="/desk/visitors.css" data-precedence="default"/><link rel="stylesheet" href="/hero/hero.css" data-precedence="default"/><link rel="stylesheet" href="/hero/hero-touches.css" data-precedence="default"/><link rel="stylesheet" href="/think/think.css" data-precedence="default"/><link rel="stylesheet" href="/numbers/numbers.css?v=2" data-precedence="default"/><link rel="stylesheet" href="/assets/routes-BnqUhKvW.css" data-precedence="default"/><title>Sohail Shaikh | Product Marketing</title><meta name="theme-color" content="#a6b8b0"/><meta name="author" content="Sohail Shaikh"/><meta name="twitter:site" content="@Lovable"/><meta name="description" content="Sohail Shaikh&#x27;s product marketing portfolio: I make hard-to-explain AI easy to buy."/><meta property="og:title" content="Sohail Shaikh | Product Marketing"/><meta property="og:description" content="I make hard-to-explain AI easy to buy."/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><link rel="modulepreload" href="/assets/index-Sk2gi-Gx.js"/><link rel="modulepreload" href="/assets/jsx-runtime-Cltr0gcK.js"/><link rel="modulepreload" href="/assets/routes-Csqipd9i.js"/><link rel="modulepreload" href="/assets/simulation-HPbnON7w.js"/><link rel="icon" href="/ss.svg" type="image/svg+xml"/><script>(()=>{
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="image" href="/opening/listening.webp" fetchPriority="high"/><link rel="preload" as="image" href="/ss.svg"/><link rel="stylesheet" href="/assets/styles-5zmUM7GL.css" data-precedence="default"/><link rel="stylesheet" href="/desk/desk-theme.css" data-precedence="default"/><link rel="stylesheet" href="/desk/visitors.css" data-precedence="default"/><link rel="stylesheet" href="/hero/hero.css" data-precedence="default"/><link rel="stylesheet" href="/hero/hero-touches.css" data-precedence="default"/><link rel="stylesheet" href="/think/think.css" data-precedence="default"/><link rel="stylesheet" href="/numbers/numbers.css?v=2" data-precedence="default"/><link rel="stylesheet" href="/assets/routes-DU0lqc10.css" data-precedence="default"/><title>Sohail Shaikh | Product Marketing</title><meta name="theme-color" content="#a6b8b0"/><meta name="author" content="Sohail Shaikh"/><meta name="twitter:site" content="@Lovable"/><meta name="description" content="Sohail Shaikh&#x27;s product marketing portfolio: I make hard-to-explain AI easy to buy."/><meta property="og:title" content="Sohail Shaikh | Product Marketing"/><meta property="og:description" content="I make hard-to-explain AI easy to buy."/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><link rel="modulepreload" href="/assets/index-vd9SMuzd.js"/><link rel="modulepreload" href="/assets/jsx-runtime-Cltr0gcK.js"/><link rel="modulepreload" href="/assets/routes-D3VG9NL3.js"/><link rel="modulepreload" href="/assets/simulation-HPbnON7w.js"/><link rel="icon" href="/ss.svg" type="image/svg+xml"/><script>(()=>{
           if(location.pathname!=="/"||location.hash)return;
           try {
             if(new URLSearchParams(location.search).get("replay")!=="1" &&
@@ -327,7 +327,8 @@ eventsBuilt(document.getElementById('events'), true);
 .at-lead .at-p{padding:38px 46px 34px}.att .at-lead h4{margin-top:24px;font-size:54px;line-height:1.13;letter-spacing:-.018em}.at-lead .at-top b{font-size:21px}.at-lead .at-rd{margin-top:24px;font-size:17px}
 .att .at-md h4{font-size:32px;line-height:1.2}.at-ph{margin:18px 0 0;overflow:hidden;aspect-ratio:16/9}.at-ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.75,.25,1)}.at-c:hover .at-ph img{transform:scale(1.05)}
 .at-wide .at-p{padding:22px 30px 20px}.att .at-wide h4{font-size:24px;line-height:1.28}
-.at-hl{background:linear-gradient(transparent 12%,var(--mark) 12%,var(--mark) 90%,transparent 90%) 0 0/100% 100% no-repeat;padding:0 .08em;margin:0 -.08em;transition:background-size .75s cubic-bezier(.5,0,.2,1) .15s}.att.js .at-c:not(.in) .at-hl,.at-q:not(:hover) .at-hl{background-size:0 100%}
+.att{--at-ink:linear-gradient(transparent 12%,var(--mark) 12%,var(--mark) 90%,transparent 90%)}
+.at-hl{background:var(--at-ink) 0 0/100% 100% no-repeat;padding:0 .08em;margin:0 -.08em;transition:background-size .75s cubic-bezier(.5,0,.2,1) .15s}.att.js .at-c:not(.in) .at-hl,.at-q:not(:hover) .at-hl{background-size:0 100%}
 .at-c.in:hover .at-hl,.at-n a:hover .at-hl{animation:atmark .7s cubic-bezier(.5,0,.2,1)}@keyframes atmark{from{background-size:0 100%}to{background-size:100% 100%}}
 .att .at-h2{margin-top:96px}
 .at-pt{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:70px;align-items:start}
@@ -344,6 +345,13 @@ eventsBuilt(document.getElementById('events'), true);
    Only the four headlines with an entrance highlight need their own layer. */
 .att .at-press.at-near .at-p,
 .att .at-press.at-near .at-c:not(.at-q) h4{will-change:transform}
+/* The entrance sweep uses the same sliced gradient as the resting inline
+   text. Only the width of the visible ink changes, via a compositor transform. */
+.att .at-sweeping{position:relative;isolation:isolate}
+.att .at-sweeping .at-hl{transition:none;background-image:none}
+.att .at-stroke{position:absolute;overflow:hidden;pointer-events:none;z-index:-1}
+.att .at-stroke::before{content:"";position:absolute;inset-block:0;left:var(--start);width:var(--length);background:var(--at-ink);transform-origin:left;animation:at-enter .75s cubic-bezier(.5,0,.2,1) .15s both}
+@keyframes at-enter{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.att *{transition:none!important;animation:none!important}}
 </style><section class="att" id="partners" aria-labelledby="attention-title">
 <div class="at"><p class="at-label">Partners &amp; press</p><h2 id="attention-title">Earned attention</h2><p class="at-in">Joint marketing with consulting, technology and healthcare partners, alongside media coverage of our launches, research and customer stories.</p>
@@ -384,7 +392,75 @@ const nearby = new IntersectionObserver(([entry]) => {
   entry.target.classList.toggle('at-near', entry.isIntersecting);
 }, { rootMargin: '500px 0px' });
 nearby.observe(root.querySelector('.at-press'));
-const seen = new IntersectionObserver((list) => list.filter((x) => x.isIntersecting).forEach((x, i) => { seen.unobserve(x.target); setTimeout(() => x.target.classList.add('in'), i * 140); }), { threshold: 0.35 });
+// The card is already slightly rotated. Map each inline fragment back to
+// headline coordinates once, before painting. No measurements during the sweep.
+function reveal(card) {
+  const mark = card.querySelector('.at-hl');
+  const heading = mark?.closest('h4');
+  if (!heading || card.matches('.at-q,:hover,:focus-visible') || !window.DOMMatrixReadOnly ||
+      document.fonts?.status === 'loading') {
+    card.classList.add('in');
+    return;
+  }
+  const { a, b } = new DOMMatrixReadOnly(getComputedStyle(card).transform);
+  const c = Math.abs(a), s = Math.abs(b), det = c*c - s*s;
+  const bounds = heading.getBoundingClientRect();
+  const width = r => (r.width*c - r.height*s) / det;
+  const height = r => (r.height*c - r.width*s) / det;
+  const pieces = Array.from(mark.getClientRects()).filter(r => r.width && r.height);
+  if (!pieces.length || det < .9) {
+    card.classList.add('in');
+    return;
+  }
+  const total = pieces.reduce((n, r) => n + width(r), 0);
+  let offset = 0;
+  const strokes = pieces.map(r => {
+    const dx = r.left + r.width/2 - bounds.left - bounds.width/2;
+    const dy = r.top + r.height/2 - bounds.top - bounds.height/2;
+    const x = (width(bounds) - width(r))/2 + a*dx + b*dy;
+    const y = (height(bounds) - height(r))/2 + a*dy - b*dx;
+    const part = document.createElement('span');
+    part.className = 'at-stroke';
+    part.setAttribute('aria-hidden', 'true');
+    Object.assign(part.style, { left: x+'px', top: y+'px', width: width(r)+'px', height: height(r)+'px' });
+    part.style.setProperty('--start', -offset+'px');
+    part.style.setProperty('--length', total+'px');
+    offset += width(r);
+    return part;
+  });
+  const finish = () => {
+    clearTimeout(fallback);
+    card.removeEventListener('pointerenter', finish);
+    window.removeEventListener('resize', finish);
+    heading.classList.remove('at-sweeping');
+    strokes.forEach(part => part.remove());
+  };
+  const fallback = setTimeout(finish, 1100);
+  strokes[0].addEventListener('animationend', finish, { once: true });
+  card.addEventListener('pointerenter', finish, { once: true });
+  window.addEventListener('resize', finish, { once: true });
+  heading.append(...strokes);
+  heading.classList.add('at-sweeping');
+  card.classList.add('in');
+}
+
+// Start while Events is still in view. Keep native lazy loading as fallback.
+const warm = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) return;
+  warm.disconnect();
+  const grain = new Image();
+  grain.src = '../images/grain.webp';
+  const prepare = async () => {
+    for (const img of [grain, ...root.querySelectorAll('.at-ph img')]) {
+      img.loading = 'eager';
+      try { await img.decode?.(); } catch { /* The native loader can retry. */ }
+      await new Promise(requestAnimationFrame);
+    }
+  };
+  prepare();
+}, { rootMargin: '1800px 0px' });
+warm.observe(root);
+const seen = new IntersectionObserver((list) => list.filter((x) => x.isIntersecting).forEach((x, i) => { seen.unobserve(x.target); setTimeout(() => reveal(x.target), i * 140); }), { threshold: 0.35 });
 root.querySelectorAll('.at-c').forEach((c) => seen.observe(c));
 }
 earnedAttention(document.getElementById('partners'));
@@ -645,7 +721,7 @@ if (typeof HTMLImageElement.prototype.decode === 'function') {
     decoding = true;
     while (queue.size && !document.hidden) {
       await new Promise(requestAnimationFrame);
-      const img = queue.values().next().value;
+      const img = [...queue].find(item => !item.matches('.cp-st img:not(.s0)')) || queue.values().next().value;
       if (!img || document.hidden) break;
       queue.delete(img);
       // Only promote the current image. The others keep their native lazy fallback.
@@ -654,16 +730,23 @@ if (typeof HTMLImageElement.prototype.decode === 'function') {
     }
     decoding = false;
   };
-  const images = new IntersectionObserver(entries => {
-    for (const {target, isIntersecting} of entries) {
-      for (const img of all('img', target)) {
-        if (!isIntersecting) queue.delete(img);
-        else if (img.loading === 'lazy') queue.add(img);
+  // Keep the near edge free for press animations. Queue covers and film
+  // posters before the screens deeper in a deck, even after a long jump.
+  function observeImages(selector, margin, include) {
+    const images = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        for (const img of all('img', target)) {
+          if (!include(img)) continue;
+          if (!isIntersecting) queue.delete(img);
+          else if (img.loading === 'lazy') queue.add(img);
+        }
       }
-    }
-    prepare();
-  }, { rootMargin: '2000px 0px' });
-  all('.cp-v, .cp-mat, .cp-c .im').forEach(frame => images.observe(frame));
+      prepare();
+    }, { rootMargin: margin + 'px 0px' });
+    all(selector).forEach(frame => images.observe(frame));
+  }
+  observeImages('.cp-v, .cp-mat, .cp-c .im', 1150, img => !img.matches('.cp-st img:not(.s0)'));
+  observeImages('.cp-mat', 320, img => img.matches('.cp-st img:not(.s0)'));
   document.addEventListener('visibilitychange', prepare);
 }
 all('.cp-d').forEach((d) => {
@@ -683,4 +766,4 @@ customerProof(document.getElementById('stories'), true);
               !matchMedia("(prefers-reduced-motion: reduce)").matches){
                 const film=document.querySelector(".intro-frame video[data-film]");
                 if(film)film.src=film.dataset.film;
-              }</script><script src="/hero/hero.js?v=2"></script><script src="/hero/hero-touches.js"></script><script src="/nav/nav.js"></script><script src="/buttons/site-buttons.js"></script><script src="/think/think.js"></script><script src="/numbers/numbers.js?v=2"></script><script data-tsr-stream-part="">(self.$R=self.$R||{})["tsr"]=[];self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated&&this.streamEnded&&(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]};$_TSR.router=($R=>$R[0]={manifest:$R[1]={routes:$R[2]={__root__:$R[3]={preloads:$R[4]=["/assets/index-Sk2gi-Gx.js","/assets/jsx-runtime-Cltr0gcK.js"],scripts:$R[5]=[$R[6]={attrs:$R[7]={type:"module",async:!0,src:"/assets/index-Sk2gi-Gx.js"}}]},"/":$R[8]={preloads:$R[9]=["/assets/routes-Csqipd9i.js","/assets/simulation-HPbnON7w.js"],css:$R[10]=["/assets/routes-BnqUhKvW.css"]}}},matches:$R[11]=[$R[12]={i:"__root__#",u:1798716496593,s:"success",ssr:!0},$R[13]={i:"##",u:1798716496593,s:"success",ssr:!0}]})($R["tsr"]);$_TSR.e();{let s=document.currentScript,p;while((p=s.previousElementSibling)&&p.hasAttribute('data-tsr-stream-part'))p.remove();s.remove()}</script><script type="module" async="" src="/assets/index-Sk2gi-Gx.js"></script><script>document.currentScript.remove();/*$tsr-stream-boundary*/</script></body></html>
+              }</script><script src="/hero/hero.js?v=3"></script><script src="/hero/hero-touches.js"></script><script src="/nav/nav.js"></script><script src="/buttons/site-buttons.js"></script><script src="/think/think.js"></script><script src="/numbers/numbers.js?v=2"></script><script data-tsr-stream-part="">(self.$R=self.$R||{})["tsr"]=[];self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated&&this.streamEnded&&(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]};$_TSR.router=($R=>$R[0]={manifest:$R[1]={routes:$R[2]={__root__:$R[3]={preloads:$R[4]=["/assets/index-vd9SMuzd.js","/assets/jsx-runtime-Cltr0gcK.js"],scripts:$R[5]=[$R[6]={attrs:$R[7]={type:"module",async:!0,src:"/assets/index-vd9SMuzd.js"}}]},"/":$R[8]={preloads:$R[9]=["/assets/routes-D3VG9NL3.js","/assets/simulation-HPbnON7w.js"],css:$R[10]=["/assets/routes-DU0lqc10.css"]}}},matches:$R[11]=[$R[12]={i:"__root__#",u:1798718887984,s:"success",ssr:!0},$R[13]={i:"##",u:1798718887984,s:"success",ssr:!0}]})($R["tsr"]);$_TSR.e();{let s=document.currentScript,p;while((p=s.previousElementSibling)&&p.hasAttribute('data-tsr-stream-part'))p.remove();s.remove()}</script><script type="module" async="" src="/assets/index-vd9SMuzd.js"></script><script>document.currentScript.remove();/*$tsr-stream-boundary*/</script></body></html>

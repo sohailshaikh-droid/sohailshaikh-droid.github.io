@@ -1,5 +1,6 @@
 // Hero object: the box opens once, then a blue light catches each layer. Hover or tap a layer for its line.
 // heroObject(section) returns a function that stops it (use it as the cleanup in React's useEffect).
+const heroTravel = 30;
 function heroObject(root) {
   const dir = root.dataset.hero || "/hero/",
     q = (s) => root.querySelector(s),
@@ -41,7 +42,7 @@ function heroObject(root) {
       line(-1);
       light(-1);
       clearTimeout(timer);
-      timer = setTimeout(next, 600);
+      if (active() && !calm) timer = setTimeout(next, 600);
     };
   zones.forEach((b, k) => {
     on(b, "pointerenter", (e) => {
@@ -57,112 +58,112 @@ function heroObject(root) {
   on(document, "pointerdown", (e) => {
     if (open && held && e.pointerType !== "mouse" && !stage.contains(e.target)) drop();
   });
-  // The original frames contain the entire device. Position two views of the
-  // same frame along Buyer's lower edge, keeping Product and Market anchored.
-  // Coordinates use the opening's 900-unit square, also for the 1600px still.
-  const edge = [
-    [0, 403], [264, 403], [280, 407], [356, 429], [450, 457],
-    [530, 481], [553, 486], [576, 488], [600, 488], [622, 485],
-    [642, 480], [658, 472], [710, 428], [790, 363], [900, 363],
-  ];
-  const buyerY = [94, 80, 67, 54, 41, 30, 20, 12, 6, 3, 1]; // frames 18–28
-  const travel = 30;
-  const percent = n => (n / 9).toFixed(3) + "%";
-  // The four engravings are part of each frame. Slide a narrow view of the
-  // same render along each sloped face. Coordinates are in the 900px opening,
-  // including the movement of the lid, lens and board before they settle.
-  const lid = [604,604,603,603,601,598,595,591,586,581,575,569,562,554,544,533,520,507,493,479,465,451,436,422,408,394,382,371,361,353,345,338,331,325,319,315,312,311,310,310];
-  const lens = [645,645,644,643,641,639,636,632,627,622,616,610,603,596,586,575,563,550,536,522,509,495,483,472,463,455,449,445,442];
-  const board = [669,669,668,667,666,663,660,656,651,646,641,636,631,626,621,618,615,613,612];
-  const faceCentre = 416;
-  const layerShift = index => index < 18 ? 0 : Math.round(travel * (1 - (buyerY[index - 18] || 0) / 104));
-  const names = Array.from({ length: 4 }, () => {
-    const view = document.createElement("span");
-    view.className = "hs-engraving";
-    view.setAttribute("aria-hidden", "true");
-    return view;
-  });
-  function centreNames(src, index) {
-    const lift = layerShift(index);
-    let slot = 0;
-    function align(x, y, slope, halfWidth, halfHeight, shift = 0) {
-      const view = names[slot++];
-      view.style.backgroundImage = 'url("' + src + '")';
-      const point = (dx, dy) => percent(x + dx) + " " + percent(y + dx * slope + dy);
-      view.style.clipPath = "polygon(" + [
-        point(-halfWidth, -halfHeight), point(halfWidth, -halfHeight),
-        point(halfWidth, halfHeight), point(-halfWidth, halfHeight),
-      ].join(",") + ")";
-      const dx = faceCentre - x;
-      view.style.transform = "translate(" + percent(dx) + "," + percent(dx * slope + shift) + ")";
-    }
-    const rise = (604 - lid[index]) / 294;
-    align(430 - 2 * rise, lid[index], .365 - .105 * rise, 66, 16, lift);
-    const lensY = lens[index] ?? 441, lensRise = (645 - lensY) / 204;
-    align(430 - 2 * lensRise, lensY, .36 - .065 * lensRise, 43, 10.5, lift);
-    align(430, board[index] ?? 611, .348, 47, 10);
-    align(431, 727, .37, 58, 17);
-  }
-  function positionLayers(base, index) {
-    if (index < 18) return null;
-    const offset = buyerY[index - 18] || 0;
-    const shift = layerShift(index);
-    const seam = edge.map(([x, y]) => {
-      // The camera's perspective makes the nearer corner move slightly more.
-      const dy = offset * (1 + (x - 430) * 0.00016);
-      return percent(x) + " " + percent(y + dy);
-    }).join(",");
-    const top = base.cloneNode(false);
-    top.alt = "";
-    top.removeAttribute("class");
-    top.style.clipPath = "polygon(0 0," + seam + ",100% 0)";
-    top.style.transform = "translateY(" + percent(shift) + ")";
-    base.style.clipPath = "polygon(0 100%," + seam + ",100% 100%)";
-    return top;
-  }
-  const upper = positionLayers(last, 39);
-  upper.className = "hs-final";
-  last.after(upper);
-  upper.after(...names);
-  if (!calm) centreNames(dir + "frames/00.webp", 0);
+  const paint = heroRenderer(cv);
   for (const element of [...lights, ...zones]) {
-    if (+element.dataset.n > 2) element.style.marginTop = percent(travel);
+    if (+element.dataset.n > 2) element.style.marginTop = (heroTravel / 9).toFixed(3) + "%";
   }
-  let ready = false, pending = false, animation, introObserver;
-  let reveal = 0, finish = 0, raf = 0;
-  const pulses = [];
-  const frames = [];
-  const step = 46; // same 40 frames and clock as scripts/pack-hero.mjs
-  const duration = 40 * step;
+  const frames = [], pulses = [];
+  const step = 46, duration = 40 * step;
+  let ready = false, requested = false, started = false, running = false;
+  let introObserver, reveal, raf, startedAt, elapsed = 0, shown = -1;
+  let cursor = 0, decoding = 0, failed = false;
+  const active = () => seen && !document.hidden && !dead;
+  // The same file runs in the page and a short-lived worker. A blocked or
+  // unsupported worker falls back to drawing the original frames locally.
+  let worker, still;
+  const jobs = new Map();
+  function stopWorker() {
+    worker?.terminate();
+    worker = null;
+    for (const resolve of jobs.values()) resolve(null);
+    jobs.clear();
+  }
+  function startWorker() {
+    if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap) return;
+    try {
+      worker = new Worker(dir + "hero.js?v=3");
+      worker.onerror = stopWorker;
+      worker.onmessageerror = stopWorker;
+      worker.onmessage = ({ data: { index, bitmap } }) => {
+        jobs.get(index)?.(bitmap);
+        jobs.delete(index);
+        if (!bitmap) stopWorker();
+      };
+    } catch { stopWorker(); }
+  }
+  // Prepare the full-resolution resting pose during playback so the last
+  // frame only has to copy it. The original image remains the fallback.
+  async function prepareStill() {
+    try {
+      await last.decode();
+      if (!worker || !active()) return;
+      const source = await createImageBitmap(last);
+      if (!worker || !active()) {
+        source.close();
+        return;
+      }
+      jobs.set(40, bitmap => { still = bitmap; });
+      try { worker.postMessage({ index: 40, source }, [source]); }
+      catch {
+        source.close();
+        jobs.delete(40);
+      }
+    } catch { /* The native image may still load before done(). */ }
+  }
+  async function prepareFrame(frame, index) {
+    if (worker) {
+      const bitmap = await new Promise(resolve => {
+        jobs.set(index, resolve);
+        try { worker.postMessage({ index, blob: frame.blob }); }
+        catch { stopWorker(); }
+      });
+      if (bitmap) {
+        frame.composed = true;
+        return bitmap;
+      }
+      if (open || dead) return null;
+    }
+    return decode(frame.blob);
+  }
   function release() {
+    stopWorker();
     clearTimeout(reveal);
-    clearTimeout(finish);
     cancelAnimationFrame(raf);
     introObserver?.disconnect();
     for (const pulse of pulses) pulse.cancel();
     pulses.length = 0;
-    animation?.remove();
-    animation = null;
-    for (const frame of frames) if (frame.src) URL.revokeObjectURL(frame.src);
+    cv.classList.remove("hs-opening");
+    for (const frame of frames) frame?.image?.close?.();
     frames.length = 0;
+  }
+  function showStill() {
+    if (last.complete) done();
+    else {
+      last.addEventListener("load", done, { once: true, signal: off.signal });
+      last.addEventListener("error", done, { once: true, signal: off.signal });
+    }
   }
   function done() {
     if (dead || open) return;
+    running = false;
     open = true;
-    centreNames(last.src, 39);
-    upper.style.opacity = last.style.opacity = 1;
-    cv.style.opacity = 0;
     release();
-    if (!calm && seen && !document.hidden) timer = setTimeout(next, 700);
+    cv.style.backgroundImage = "none";
+    if (paint && last.naturalWidth) paint(still || last, 39, !!still);
+    else if (!paint || shown < 0) last.style.opacity = "1";
+    still?.close();
+    still = null;
+    if (!calm && active()) timer = setTimeout(next, 700);
   }
   function stop() {
     dead = true;
+    still?.close();
     off.abort();
     eye.disconnect();
+    clearTimeout(timer);
     release();
-    names.forEach(view => view.remove());
-    upper.remove();
-    last.style.clipPath = "";
+    cv.style.backgroundImage = "";
+    last.style.opacity = "";
   }
   // Reuse the one network request. pack-hero stores each complete WebP's
   // ALPH and VP8 chunks verbatim. Restore its still header without re-encoding.
@@ -181,104 +182,138 @@ function heroObject(root) {
     }
     if (frames.length !== 40) throw new Error("Unexpected opening frame count");
   }
-  function queueFrame(i) {
-    const frame = frames[i];
-    if (!frame || frame.src) return;
-    const base = new Image();
-    base.alt = "";
-    frame.src = base.src = URL.createObjectURL(frame.blob);
-    const top = positionLayers(base, i);
-    frame.images = top ? [base, top] : [base];
-    Promise.all(frame.images.map(img => img.decode())).then(() => {
-      frame.ready = true;
-      if (i === 0) play();
-    }, () => { if (frames[i] === frame) done(); });
+  // Two decoders, at most six frames ahead. Close each bitmap after use.
+  async function decode(blob) {
+    if (typeof createImageBitmap === "function") {
+      try { return await createImageBitmap(blob); } catch { /* Try the native image loader. */ }
+    }
+    const img = new Image();
+    img.src = URL.createObjectURL(blob);
+    try { await img.decode(); return img; }
+    finally { URL.revokeObjectURL(img.src); }
+  }
+  function fill() {
+    if (!active() || failed || open) return;
+    while (decoding < 2 && cursor < frames.length && cursor <= shown + 6) {
+      const index = cursor++, frame = frames[index];
+      decoding++;
+      prepareFrame(frame, index).then(image => {
+        if (!image) return;
+        decoding--;
+        if (frames[index] !== frame || index <= shown) image.close?.();
+        else frame.image = image;
+        fill();
+        play();
+      }, () => {
+        decoding--;
+        failed = true;
+        play();
+      });
+    }
+  }
+  function tick() {
+    if (!running) return;
+    const time = performance.now() - startedAt;
+    const target = Math.min(39, Math.floor(time / step));
+    if (target !== shown) {
+      // If the main thread was busy, display the newest ready frame.
+      for (let i = Math.min(target, cursor - 1); i > shown; i--) {
+        if (!frames[i].image) continue;
+        paint(frames[i].image, i, frames[i].composed);
+        while (shown < i) {
+          const n = ++shown;
+          frames[n].image?.close?.();
+          frames[n] = null;
+        }
+        break;
+      }
+      fill();
+    }
+    if (time >= duration + 120 || failed) {
+      showStill();
+    } else raf = requestAnimationFrame(tick);
   }
   function play() {
-    if (!ready || open || dead || !seen || document.hidden || animation) return;
-    if (!frames.length) {
-      if (!pending) done();
+    if (!ready || !active() || open || running) return;
+    if (failed || !paint) {
+      showStill();
       return;
     }
-    if (!frames[0].ready) return;
-    animation = document.createElement("div");
-    animation.className = "hs-opening";
-    last.before(animation);
-    cv.style.opacity = 0;
-    lights.forEach((el, i) => {
-      const at = [0.5, 0.64, 0.78, 0.93][i];
-      pulses.push(el.animate(
-        [{ opacity: 0 }, { opacity: i === 3 ? 0.85 : 1, offset: 0.42 }, { opacity: 0 }],
-        { delay: duration * at, duration: 440, easing: "ease-in-out" },
-      ));
-    });
-    let shown = -1;
-    const start = performance.now();
-    function tick() {
-      const i = Math.min(39, Math.floor((performance.now() - start) / step));
-      if (i !== shown) {
-        for (let n = i; n <= i + 3; n++) queueFrame(n);
-        if (frames[i].ready) {
-          animation.replaceChildren(...frames[i].images);
-          centreNames(frames[i].src, i);
-          for (let n = Math.max(0, shown); n < i; n++) {
-            if (frames[n].src) URL.revokeObjectURL(frames[n].src);
-            frames[n] = {};
-          }
-          shown = i;
-        }
-      }
-      if (shown < 39) raf = requestAnimationFrame(tick);
+    if (!started) {
+      if (!frames[0]?.image || !frames[1]?.image || !frames[2]?.image) return;
+      started = true;
+      if (worker) void prepareStill();
+      cv.style.backgroundImage = "none";
+      cv.classList.add("hs-opening");
+      lights.forEach((el, i) => {
+        const at = [0.5, 0.64, 0.78, 0.93][i];
+        pulses.push(el.animate(
+          [{ opacity: 0 }, { opacity: i === 3 ? 0.85 : 1, offset: 0.42 }, { opacity: 0 }],
+          { delay: duration * at, duration: 440, easing: "ease-in-out" },
+        ));
+      });
+    } else {
+      for (const pulse of pulses) if (pulse.playState === "paused") pulse.play();
     }
+    running = true;
+    startedAt = performance.now() - elapsed;
     tick();
-    finish = setTimeout(() => last.decode().then(done, done), duration + 120);
   }
   async function prepare() {
-    pending = true;
     try {
       const response = await fetch(dir + "opening.webp", { signal: off.signal });
       if (!response.ok) throw new Error("Missing hero animation");
       const bytes = await response.arrayBuffer();
       if (dead || open) return;
       unpack(bytes);
-      for (let i = 0; i < 4; i++) queueFrame(i);
+      startWorker();
+      fill();
     } catch {
-      frames.length = 0;
-    } finally {
-      pending = false;
+      failed = true;
       play();
     }
   }
-  let requested = false;
   function visibility() {
     if (dead || calm) return;
-    if (!seen || document.hidden) {
+    if (!active()) {
       clearTimeout(timer);
-      if (animation) done();
-      return;
-    }
-    if (open) {
+      if (running) {
+        running = false;
+        elapsed = performance.now() - startedAt;
+        cancelAnimationFrame(raf);
+        for (const pulse of pulses) if (pulse.playState === "running") pulse.pause();
+      }
+    } else if (open) {
       clearTimeout(timer);
       if (!held) timer = setTimeout(next, 700);
     } else if (!requested) {
       requested = true;
-      void prepare();
-    } else play();
+      if (paint) void prepare();
+      else play();
+    } else {
+      fill();
+      play();
+    }
   }
-  const eye = new IntersectionObserver(
-    ([entry]) => {
-      seen = entry.isIntersecting;
-      visibility();
-    },
-    { rootMargin: "350px 0px" },
-  );
+  const eye = new IntersectionObserver(([entry]) => {
+    seen = entry.isIntersecting;
+    visibility();
+  });
   eye.observe(stage);
   if (calm) {
-    done();
+    showStill();
     return stop;
   }
-  cv.style.opacity = "";
-  last.style.opacity = "";
+  // Preserve the centred, closed pose during the opening film.
+  if (paint) {
+    const closed = new Image();
+    closed.src = dir + "frames/00.webp";
+    closed.decode().then(() => {
+      if (started || dead || open) return;
+      paint(closed, 0);
+      cv.style.backgroundImage = "none";
+    }, () => {});
+  }
   on(document, "visibilitychange", visibility);
   function afterIntro() {
     introObserver?.disconnect();
@@ -295,4 +330,104 @@ function heroObject(root) {
     introObserver.observe(intro.parentNode, { childList: true });
   } else afterIntro();
   return stop;
+}
+
+function heroRenderer(cv) {
+  // The original frames contain the entire device. Position two views of the
+  // same frame along Buyer's lower edge, keeping Product and Market anchored.
+  // Coordinates use the opening's 900-unit square, also for the 1600px still.
+  const edge = [
+    [0, 403], [264, 403], [280, 407], [356, 429], [450, 457],
+    [530, 481], [553, 486], [576, 488], [600, 488], [622, 485],
+    [642, 480], [658, 472], [710, 428], [790, 363], [900, 363],
+  ];
+  const buyerY = [94, 80, 67, 54, 41, 30, 20, 12, 6, 3, 1]; // frames 18–28
+
+  // The four engravings are part of each frame. Slide a narrow view of the
+  // same render along each sloped face. Coordinates are in the 900px opening,
+  // including the movement of the lid, lens and board before they settle.
+  const lid = [604,604,603,603,601,598,595,591,586,581,575,569,562,554,544,533,520,507,493,479,465,451,436,422,408,394,382,371,361,353,345,338,331,325,319,315,312,311,310,310];
+  const lens = [645,645,644,643,641,639,636,632,627,622,616,610,603,596,586,575,563,550,536,522,509,495,483,472,463,455,449,445,442];
+  const board = [669,669,668,667,666,663,660,656,651,646,641,636,631,626,621,618,615,613,612];
+  const faceCentre = 416;
+  const layerShift = index => index < 18 ? 0 : Math.round(heroTravel * (1 - (buyerY[index - 18] || 0) / 104));
+  // Composite only when a new frame arrives. All coordinates are in the
+  // original 900-unit artboard, even for the full-resolution 1600px still.
+  const ctx = cv.getContext("2d");
+  if (!ctx) return null;
+  function paint(image, index, composed = false) {
+    const size = image.naturalWidth || image.width;
+    if (cv.width !== size) cv.width = cv.height = size;
+    ctx.setTransform(size / 900, 0, 0, size / 900, 0, 0);
+    ctx.clearRect(0, 0, 900, 900);
+    if (composed) {
+      ctx.drawImage(image, 0, 0, 900, 900);
+      return;
+    }
+    const lift = layerShift(index);
+    if (lift) {
+      const offset = buyerY[index - 18] || 0;
+      for (const bottom of [true, false]) {
+        ctx.save();
+        if (!bottom) ctx.translate(0, lift);
+        ctx.beginPath();
+        ctx.moveTo(0, bottom ? 900 : 0);
+        for (const [x, y] of edge) ctx.lineTo(x, y + offset * (1 + (x - 430) * 0.00016));
+        ctx.lineTo(900, bottom ? 900 : 0);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(image, 0, 0, 900, 900);
+        ctx.restore();
+      }
+    } else {
+      ctx.drawImage(image, 0, 0, 900, 900);
+    }
+
+    // Reuse the same decoded surface for the four original engravings.
+    function align(x, y, slope, halfWidth, halfHeight, shift = 0) {
+      const dx = faceCentre - x;
+      ctx.save();
+      ctx.translate(dx, dx * slope + shift);
+      ctx.beginPath();
+      const dy = halfWidth * slope;
+      ctx.moveTo(x - halfWidth, y - dy - halfHeight);
+      ctx.lineTo(x + halfWidth, y + dy - halfHeight);
+      ctx.lineTo(x + halfWidth, y + dy + halfHeight);
+      ctx.lineTo(x - halfWidth, y - dy + halfHeight);
+      ctx.closePath();
+      ctx.clip();
+      const left = x - halfWidth - 2, top = y - dy - halfHeight - 2;
+      const w = 2 * halfWidth + 4, h = 2 * (dy + halfHeight) + 4, k = size / 900;
+      ctx.drawImage(image, left*k, top*k, w*k, h*k, left, top, w, h);
+      ctx.restore();
+    }
+    const rise = (604 - lid[index]) / 294;
+    align(430 - 2 * rise, lid[index], .365 - .105 * rise, 66, 16, lift);
+    const lensY = lens[index] ?? 441, lensRise = (645 - lensY) / 204;
+    align(430 - 2 * lensRise, lensY, .36 - .065 * lensRise, 43, 10.5, lift);
+    align(430, board[index] ?? 611, .348, 47, 10);
+    align(431, 727, .37, 58, 17);
+  }
+  return paint;
+}
+
+// Use the same clipping paths for the opening, the still and the fallback.
+if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope) {
+  const surface = new OffscreenCanvas(900, 900);
+  const paint = heroRenderer(surface);
+  self.onmessage = async ({ data: { index, blob, source } }) => {
+    let image;
+    try {
+      image = source || await createImageBitmap(blob);
+      const target = source ? new OffscreenCanvas(source.width, source.height) : surface;
+      if (source) heroRenderer(target)(source, 39);
+      else paint(image, index);
+      const bitmap = target.transferToImageBitmap();
+      self.postMessage({ index, bitmap }, [bitmap]);
+    } catch {
+      self.postMessage({ index, bitmap: null });
+    } finally {
+      image?.close();
+    }
+  };
 }
